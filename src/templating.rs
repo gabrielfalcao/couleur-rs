@@ -1,13 +1,22 @@
 use std::{fmt::Display, str::FromStr, sync::LazyLock};
-
 use regex::Regex;
-
 use crate::{AnsiRenderable, Color, Error, Layer, Prefix, Reset, Result, ToAnsiEscSuffix};
-
 pub static REGEX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?<markup>[{]((?<reset>reset)|(?<layer>(fg|color|bg):[#]?(?<color>[a-fA-F0-9]{6})))[}]|(?P<text>[^{}]+))+")
+    Regex::new(r"(([{]((?<reset>reset)|(?<layer>(fg|color|bg):[#]?(?<color>[a-fA-F0-9]{6})))[}])|(?P<text>[^{}]+))+")
         .expect("valid regex")
 });
+pub fn parse_regex<T: Display>(input: T) -> Vec<String> {
+    let input = input.to_string();
+    let mut tokens = Vec::<String>::new();
+    for caps in REGEX.captures_iter(&input) {
+        let total = caps.len();
+        for i in 1..total {
+            let token = caps.get(i).unwrap().as_str().to_string();
+            tokens.push(token)
+        }
+    }
+    tokens
+}
 
 pub fn render<T: Display>(input: T) -> Result<String> {
     let input = input.to_string();
