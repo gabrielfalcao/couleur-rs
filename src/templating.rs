@@ -1,6 +1,9 @@
 use std::{fmt::Display, str::FromStr, sync::LazyLock};
+
 use regex::Regex;
+
 use crate::{AnsiRenderable, Color, Error, Layer, Prefix, Reset, Result, ToAnsiEscSuffix};
+
 pub static REGEX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?<markup>([{]((?<reset>reset)+|(?<layer>(fg|color|bg):[#]?(?<color>[a-fA-F0-9]{6}))+)[}])|(?P<text>[^{}]+)+)+")
         .expect("valid regex")
