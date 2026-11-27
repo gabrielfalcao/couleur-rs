@@ -40,7 +40,7 @@ pub use util::{
 #[doc(inline)] pub use to_ansi::ToAnsi;
 
 #[doc(hidden)] pub mod templating;
-#[doc(inline)] pub use templating::{REGEX, render};
+#[doc(inline)] pub use templating::{parse, render};
 
 #[doc(hidden)] pub mod errors;
 #[doc(inline)]

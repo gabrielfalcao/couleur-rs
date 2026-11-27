@@ -7,7 +7,7 @@ license = "MIT OR Apache-2.0"
 edition = "2024"
 autoexamples = false
 autobenches = false
-autotests = false
+autotests = true
 
 homepage = "https://crates.io/crates/couleur-rs"
 documentation = "https://docs.rs/couleur-rs"
@@ -45,7 +45,6 @@ clap = { version = "4.6.1", features = ["derive", "env", "string", "unicode", "w
 heck = "0.5.0"
 iocore = "3.1.0"
 regex = "1.12.4"
-winnow = { version = "1.0.4", features = ["debug", "parser"] }
 
 serde = { version = "1.0.228", features = ["derive"] }
 terminal-colorsaurus = "1.0.3"
@@ -59,6 +58,8 @@ tracing-subscriber = { version = "0.3.23", features = ["serde", "serde_json", "j
 tracing-appender = { version = "0.2.5", optional = true }
 lazy_mut = "0.2.1"
 serde_yaml = "0.9.34"
+chumsky = "0.14.2"
+winnow = "1.0.5"
 
 
 
@@ -130,9 +131,6 @@ test = false
 name = "test_float"
 path = "./tests/test_float.rs"
 
-[[test]]
-name = "test_templating"
-path = "./tests/test_templating.rs"
 
 [[test]]
 name = "test_rgb_color"
@@ -148,6 +146,7 @@ path = "./tests/test_rgb_value_ops.rs"
 
 
 [dev-dependencies]
+k9 = "0.12.0"
 pretty_assertions = "1.4.1"
 
 [profile.release] # https://github.com/johnthagen/min-sized-rust

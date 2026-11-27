@@ -1,82 +1,47 @@
 use std::{fmt::Display, str::FromStr, sync::LazyLock};
 
-use regex::Regex;
+use chumsky::{
+    Parser,
+    extra,
+    prelude::*,
+    primitive::{just, one_of},
+    text,
+};
 
 use crate::{AnsiRenderable, Color, Error, Layer, Prefix, Reset, Result, ToAnsiEscSuffix};
 
-pub static REGEX: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?<markup>([{]((?<reset>reset)+|(?<layer>(fg|color|bg):[#]?(?<color>[a-fA-F0-9]{6}))+)[}])|(?P<text>[^{}]+)+)+")
-        .expect("valid regex")
-});
-pub fn parse_regex<T: Display>(input: T) -> Vec<String> {
+#[derive(Debug, PartialEq)]
+pub enum Segment {
+    Text(String),
+    Ident(String),
+}
+fn parser() -> impl Parser<String, Vec<Segment>, extra::Err<Rich, char>> {
+    // 1. Parse an identifier surrounded by `{` and `}`
+    // `.padded()` allows optional whitespace inside braces like `{ user_id }`
+    let ident = text::ident().padded().delimited_by(just('{'), just('}')).map(Segment::Ident);
+
+    // 2. Parse regular text (one or more characters that aren't `{` or `}`)
+    // `.to_slice()` borrows directly from the input `&str` without allocating
+    let text = none_of("{}").repeated().at_least(1).to_slice().map(Segment::Text);
+
+    // 3. Combine both parsers and repeat until the end of the input
+    ident.or(text).repeated().collect().then_ignore(end())
+}
+pub fn parse<T: Display>(input: T) -> Result<Vec<Segment>> {
     let input = input.to_string();
-    let mut tokens = Vec::<String>::new();
-    for caps in REGEX.captures_iter(&input) {
-        let markup = caps.name("reset").unwrap();
-        dbg!(markup);
-        tokens.push(markup.as_str().to_string());
+    match parser().parse(input).into_result() {
+        Ok(segments) => Ok(segments),
+        Err(errs) => Err(Error::RuntimeError(format!("{errs:#?}"))),
     }
-    tokens
+}
+pub fn render<T: Display>(input: T) -> Result<String> {
+    Ok(input.to_string())
 }
 
-pub fn render<T: Display>(input: T) -> Result<String> {
-    let input = input.to_string();
-    let mut tokens = Vec::<String>::new();
-    for parsed in REGEX.captures_iter(&input) {
-        let prefix = Prefix::default().to_string();
-        let layer = if let Some(layer) = parsed.name("layer") {
-            match layer.as_str() {
-                "bg" => Layer::BG,
-                _ => Layer::FG,
-            }
-        } else {
-            Layer::default()
-        };
-        let reset = if let Some(reset) = parsed.name("reset") {
-            Reset::default().to_ansi_esc_suffix()
-        } else {
-            String::new()
-        };
-        let color = if let Some(color) = parsed.name("color") {
-            let color = color.as_str().parse::<Color>()?;
-            color.to_ansi(layer)
-        } else {
-            String::new()
-        };
-        let text = if let Some(text) = parsed.name("text") {
-            text.as_str().to_string()
-        } else {
-            String::new()
-        };
-        if color.len() > 0 {
-            tokens.push(color.to_string());
-            tokens.push(text.to_string());
-        }
-        if reset.len() > 0 {
-            tokens.push(prefix.clone());
-            tokens.push(reset.clone());
-        }
-        dbg!(&tokens);
-        // match (layer, color) {
-        //     (Some(layer), Some(color)) => {
-        //         let layer = Layer::from_str(&layer.as_str())?;
-        //         let color = Color::from_str(&color.as_str())?.to_ansi(layer);
-        //     }
-        //     (Some(layer), None) => {
-        //         return Err(Error::RuntimeError(format!(
-        //             r"missing RGB color from template syntax (.i.e.: \x7bcolor:#ffcc00\7d)"
-        //         )));
-        //     }
-        //     (None, Some(color)) => {
-        //         let color = Color::from_str(&color.as_str())?;
-        //         let layer = Layer::default();
-        //         tokens.push(layer.to_string());
-        //         tokens.push(color.to_string());
-        //     }
-        //     (None, None) => {
-        //         return Err(Error::RuntimeError(format!("could not parse string: {input}")));
-        //     }
-        // }
-    }
-    Ok(tokens.join("").replace("[[", "[").to_string())
+#[test]
+fn test_parse() -> Result<()> {
+    let result = parse("{reset}")?;
+    assert_eq!(result, "reset");
+    // assert_eq!(result, ["reset"].into_iter().map(|s| s.to_string()).collect::<Vec<String>>());
+    Ok(())
 }
