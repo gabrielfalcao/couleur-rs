@@ -1,4 +1,4 @@
-use crate::{Color, Error, Layer, Prefix, Reset, Result, Value};
+use crate::{Color, Contrast, Error, Layer, Prefix, Reset, Result, Value};
 #[doc(hidden)] pub mod node;
 #[doc(inline)] pub use node::Node;
 #[doc(hidden)] pub mod converter;
@@ -36,7 +36,7 @@ mod tests {
         Ok(())
     }
     #[test]
-    fn tag_to_nodes_color_fg() -> Result<()> {
+    fn parse_color_fg() -> Result<()> {
         let result = parse("{fg:#91DB69}")?;
         assert_eq!(
             result,
@@ -47,6 +47,23 @@ mod tests {
                     Value::from(219),
                     Value::from(105)
                 ))
+            ]
+        );
+        Ok(())
+    }
+    #[test]
+    fn parse_color_with_contrast_web() -> Result<()> {
+        let result = parse("{fg:#91DB69@web}")?;
+        assert_eq!(
+            result,
+            vec![
+                Node::Layer(Layer::FG),
+                Node::Color(Color::from_triple(
+                    Value::from(145),
+                    Value::from(219),
+                    Value::from(105)
+                )),
+                Node::Contrast(Contrast::Web),
             ]
         );
         Ok(())

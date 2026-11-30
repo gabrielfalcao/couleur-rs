@@ -1,10 +1,10 @@
 use std::{cmp::PartialOrd, fmt::Display};
-
+use std::str::FromStr;
 use clap::{ValueEnum, builder::PossibleValue};
 use heck::{ToKebabCase, ToPascalCase, ToTrainCase};
 use serde::{Deserialize, Serialize};
 
-use crate::{Color, Layer, ToAnsiEscSuffix};
+use crate::{Color, Layer, ToAnsiEscSuffix, Error, Result};
 
 /// Set of contrast algorithms applicable to [`Color`]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default, Serialize, Deserialize)]
@@ -132,5 +132,24 @@ impl From<Option<Contrast>> for Contrast {
             Some(contrast) => contrast,
             None => Contrast::None,
         }
+    }
+}
+
+impl FromStr for Contrast {
+    type Err = Error;
+
+    fn from_str(val: &str) -> Result<Contrast> {
+        let val = val.to_lowercase();
+        let val = val.trim();
+        for (variant, possible_strings) in
+            Contrast::variants().iter().map(|variant| (variant, variant.to_possible_strings()))
+        {
+            for pos in possible_strings {
+                if pos == val {
+                    return Ok(*variant);
+                }
+            }
+        }
+        return Err(Error::RuntimeError(val.to_string()));
     }
 }
