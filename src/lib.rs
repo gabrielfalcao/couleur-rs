@@ -39,6 +39,9 @@ pub use util::{
 #[doc(hidden)] pub mod to_ansi;
 #[doc(inline)] pub use to_ansi::ToAnsi;
 
+#[doc(hidden)] pub mod templating;
+#[doc(inline)] pub use templating::{REGEX, render};
+
 #[doc(hidden)] pub mod errors;
 #[doc(inline)]
 pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, ParseError, Result};
