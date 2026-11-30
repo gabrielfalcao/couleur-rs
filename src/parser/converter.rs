@@ -6,7 +6,7 @@ use crate::{Color, Layer, Node, Prefix, Reset};
 
 pub fn tag_to_nodes(tag: &str) -> Vec<Node> {
     let regex_layered_color =
-        Regex::new(r"(?<layer>fg|bg|color):(?<color>#[a-fA-F0-9]{6})").unwrap();
+        Regex::new(r"^(?<layer>fg|bg|color):(?<color>#[a-fA-F0-9]{6})$").unwrap();
     if tag == "reset" {
         vec![Node::Reset(Reset::default())]
     } else if let Some(caps) = regex_layered_color.captures(tag) {
