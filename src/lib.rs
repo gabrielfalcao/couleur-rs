@@ -115,7 +115,10 @@ pub fn get_runtime_prefix() -> Prefix {
 }
 
 #[doc(hidden)] pub mod value;
-#[doc(inline)] pub use value::Value;
+#[doc(inline)] pub use value::Value; // Numeric Value
 
 #[doc(hidden)] pub mod reset;
 #[doc(inline)] pub use reset::Reset;
+
+#[doc(hidden)] pub mod parser;
+#[doc(inline)] pub use parser::{Node, parse, tag_to_nodes};

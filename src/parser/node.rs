@@ -1,12 +1,12 @@
-use crate::{Color, Layer, Prefix, Reset};
+use std::str::FromStr;
 
-pub fn tag_to_nodes(tag: &str) -> Vec<Node> {
-    if tag == "reset" { vec![Node::Reset] } else { Vec::new() }
-}
+use regex::Regex;
+
+use crate::{Color, Layer, Prefix, Reset};
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Node {
-    Reset,
+    Reset(Reset),
     Color(Color),
     Layer(Layer),
     Prefix(Prefix),

@@ -1,3 +1,4 @@
+/// Value is a holder of numeric values
 use std::{
     cmp::{Eq, Ord, Ordering, PartialEq, PartialOrd},
     fmt,
@@ -26,12 +27,14 @@ use crate::{ConversionToU8Error, Error, ParseError, Result, SINGLE_BAND_HEX_RGB_
 pub struct Value(pub f32);
 
 impl Value {
+    /// creates a new Value from a numeric value (anything that implements Into<f32> + Copy  + ToString
     pub fn new<T: Copy + Into<f32> + std::string::ToString>(value: T) -> Result<Value> {
         let value = value.to_string();
         let string = if value.contains(".") { value } else { format!("{value}.0") };
         Ok(Value(string.parse::<f32>()?))
     }
 
+    /// creates a new Value from a f32 number
     pub fn from_f32(value: f32) -> Result<Value> {
         // dbg!(value);
         Ok(Value::new(value)?)
