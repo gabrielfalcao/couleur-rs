@@ -1,12 +1,9 @@
-pub(crate) use crate::{Color, Layer, Prefix, Reset, Value};
-
+use crate::{Color, Error, Layer, Prefix, Reset, Result, Value};
 #[doc(hidden)] pub mod node;
 #[doc(inline)] pub use node::Node;
-
 #[doc(hidden)] pub mod converter;
 #[doc(inline)] pub use converter::tag_to_nodes;
-
-pub fn parse(left: &str) -> Result<Vec<Node>, String> {
+pub fn parse(left: &str) -> Result<Vec<Node>> {
     let mut stream = left.to_string().chars().collect::<Vec<char>>();
     let mut result = Vec::<Node>::new();
     let mut current_tag = String::new();
@@ -28,30 +25,30 @@ pub fn parse(left: &str) -> Result<Vec<Node>, String> {
     Ok(result)
 }
 
-// #[cfg(test)]
-// mod tests {
-//     use super::*;
-
-//     #[test]
-//     fn parse_reset() -> Result<(), String> {
-//         let result = parse("{reset}")?;
-//         assert_eq!(result, vec![Node::Reset(Reset::default())]);
-//         Ok(())
-//     }
-//     #[test]
-//     fn tag_to_nodes_color_fg() -> Result<(), String> {
-//         let result = parse("{fg:#91DB69")?;
-//         assert_eq!(
-//             result,
-//             vec![
-//                 Node::Layer(Layer::FG),
-//                 Node::Color(Color::from_triple(
-//                     Value::from(145),
-//                     Value::from(219),
-//                     Value::from(105)
-//                 ))
-//             ]
-//         );
-//         Ok(())
-//     }
-// }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::*;
+    #[test]
+    fn parse_reset() -> Result<()> {
+        let result = parse("{reset}")?;
+        assert_eq!(result, vec![Node::Reset(Reset::default())]);
+        Ok(())
+    }
+    #[test]
+    fn tag_to_nodes_color_fg() -> Result<()> {
+        let result = parse("{fg:#91DB69}")?;
+        assert_eq!(
+            result,
+            vec![
+                Node::Layer(Layer::FG),
+                Node::Color(Color::from_triple(
+                    Value::from(145),
+                    Value::from(219),
+                    Value::from(105)
+                ))
+            ]
+        );
+        Ok(())
+    }
+}
