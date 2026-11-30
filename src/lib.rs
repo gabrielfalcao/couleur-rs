@@ -73,13 +73,13 @@ pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, ParseEr
 #[doc(inline)] pub use traits::{AnsiRenderable, ToAnsiEscSuffix};
 
 #[doc(hidden)] pub mod renderable_color;
-#[doc(inline)] pub use renderable_color::RenderableColor;
+#[doc(hidden)] pub use renderable_color::RenderableColor;
 
 #[doc(hidden)] pub mod cli;
-#[doc(inline)] pub use cli::RenderingOptions;
+#[doc(hidden)] pub use cli::RenderingOptions;
 
 #[doc(hidden)] pub mod dispatch;
-#[doc(inline)]
+#[doc(hidden)]
 pub use dispatch::{ArgsDispatcher, ParserDispatcher, SubcommandDispatcher};
 
 #[doc(hidden)] pub mod logging;
@@ -105,11 +105,13 @@ pub use color::{
 pub static TERMINAL: LazyLock<TerminalInfo> = LazyLock::new(|| Terminal::info());
 pub static PREFIX: LazyMut<PrefixContainer> = LazyMut::new(|| PrefixContainer::default());
 
+/// sets the runtime prefix stored in a singleton
 pub fn set_runtime_prefix<T: Into<Prefix>>(prefix: T) {
     let mut current = PREFIX.get_mut();
     current.set(prefix.into());
 }
 
+/// retrieves the runtime prefix stored in a singleton
 pub fn get_runtime_prefix() -> Prefix {
     crate::PREFIX.get_mut().get()
 }

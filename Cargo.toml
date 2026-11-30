@@ -24,6 +24,9 @@ default-run = "couleur"
 # categories = [] # https://crates.io/category_slugs
 [lints.cargo]
 unused_dependencies = "allow"
+unused_variables = "allow"
+dead_code = "allow"
+invalid_html_tags = "allow"
 [features]
 # default = []
 default = ["tracing", "logging", "trace-test-debug"]

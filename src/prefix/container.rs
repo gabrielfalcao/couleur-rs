@@ -2,6 +2,9 @@ use std::ops::{Deref, DerefMut};
 
 use crate::Prefix;
 
+/// Singleton used internally for defining the default prefix
+/// statically, this is an internal runtime object, should be ignored
+/// by end users
 pub struct PrefixContainer {
     pub prefix: Prefix,
 }

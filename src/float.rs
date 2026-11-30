@@ -18,6 +18,9 @@ impl<'a> FloatMetadata<'a> {
         FloatMetadata { value: value.leak(), negative, round, fraction, leading_zeros_fractional }
     }
 
+    /// returns a tuple containing: (f64 of value, whether is a
+    /// negative number, i32 round part, i32 fraction part, i32 number
+    /// of leading zeroes in fraction)
     pub fn to_parts(&self) -> (f64, bool, i32, i32, i32) {
         (
             self.value.parse::<f64>().unwrap(),

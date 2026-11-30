@@ -27,7 +27,7 @@ use crate::{ConversionToU8Error, Error, ParseError, Result, SINGLE_BAND_HEX_RGB_
 pub struct Value(pub f32);
 
 impl Value {
-    /// creates a new Value from a numeric value (anything that implements Into<f32> + Copy  + ToString
+    /// creates a new Value from a numeric value (anything that implements `Into<f32> + Copy  + ToString`)
     pub fn new<T: Copy + Into<f32> + std::string::ToString>(value: T) -> Result<Value> {
         let value = value.to_string();
         let string = if value.contains(".") { value } else { format!("{value}.0") };
