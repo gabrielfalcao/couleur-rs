@@ -21,6 +21,7 @@ pub enum Error {
     RenderError(String),
     YamlError(String),
     JsonError(String),
+    RegexError(String),
     InitializationError(String),
     ConfigurationError(String),
     ClapError(String),
@@ -41,6 +42,7 @@ impl Display for Error {
                 Error::RenderError(value) => value.to_string(),
                 Error::YamlError(value) => value.to_string(),
                 Error::JsonError(value) => value.to_string(),
+                Error::RegexError(value) => value.to_string(),
                 Error::InitializationError(value) => value.to_string(),
                 Error::ConfigurationError(value) => value.to_string(),
                 Error::ClapError(value) => value.to_string(),
@@ -61,6 +63,7 @@ impl Error {
             Error::RenderError(value) => value.to_string(),
             Error::YamlError(value) => value.to_string(),
             Error::JsonError(value) => value.to_string(),
+            Error::RegexError(value) => value.to_string(),
             Error::InitializationError(value) => value.to_string(),
             Error::ConfigurationError(value) => value.to_string(),
             Error::ClapError(value) => value.to_string(),
@@ -90,6 +93,11 @@ impl From<serde_yaml::Error> for Error {
 impl From<serde_json::Error> for Error {
     fn from(e: serde_json::Error) -> Self {
         Error::JsonError(e.to_string())
+    }
+}
+impl From<regex::Error> for Error {
+    fn from(e: regex::Error) -> Self {
+        Error::RegexError(e.to_string())
     }
 }
 impl From<terminal_colorsaurus::Error> for Error {

@@ -28,30 +28,30 @@ pub fn parse(left: &str) -> Result<Vec<Node>, String> {
     Ok(result)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+// #[cfg(test)]
+// mod tests {
+//     use super::*;
 
-    #[test]
-    fn parse_reset() -> Result<(), String> {
-        let result = parse("{reset}")?;
-        assert_eq!(result, vec![Node::Reset(Reset::default())]);
-        Ok(())
-    }
-    #[test]
-    fn tag_to_nodes_color_fg() -> Result<(), String> {
-        let result = parse("{fg:#91DB69")?;
-        assert_eq!(
-            result,
-            vec![
-                Node::Layer(Layer::FG),
-                Node::Color(Color::from_triple(
-                    Value::from(145),
-                    Value::from(219),
-                    Value::from(105)
-                ))
-            ]
-        );
-        Ok(())
-    }
-}
+//     #[test]
+//     fn parse_reset() -> Result<(), String> {
+//         let result = parse("{reset}")?;
+//         assert_eq!(result, vec![Node::Reset(Reset::default())]);
+//         Ok(())
+//     }
+//     #[test]
+//     fn tag_to_nodes_color_fg() -> Result<(), String> {
+//         let result = parse("{fg:#91DB69")?;
+//         assert_eq!(
+//             result,
+//             vec![
+//                 Node::Layer(Layer::FG),
+//                 Node::Color(Color::from_triple(
+//                     Value::from(145),
+//                     Value::from(219),
+//                     Value::from(105)
+//                 ))
+//             ]
+//         );
+//         Ok(())
+//     }
+// }

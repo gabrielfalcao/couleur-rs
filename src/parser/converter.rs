@@ -17,3 +17,16 @@ pub fn tag_to_nodes(tag: &str) -> Vec<Node> {
         Vec::new()
     }
 }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::*;
+    #[test]
+    fn test_layerd_color_regex() -> Result<()> {
+        let regex_layered_color =
+            Regex::new(r"(?<layer>fg|bg|color):(?<color>#[a-fA-F0-9]{6})")?;
+        let caps = regex_layered_color.captures("fg:#91DB69").expect("regex parse");
+        Ok(())
+
+    }
+}
