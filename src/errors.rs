@@ -4,10 +4,6 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-use winnow::{
-    error::{AddContext, ContextError, ErrMode, ParserError},
-    stream::Stream,
-};
 
 use crate::color::RGBParseError;
 
@@ -113,45 +109,12 @@ impl From<RGBParseError> for Error {
         Error::ParseError(Into::<ParseError>::into(e.to_string()))
     }
 }
-impl From<ErrMode<ContextError>> for Error {
-    fn from(e: ErrMode<ContextError>) -> Error {
-        Error::ParseError(Into::<ParseError>::into(e.to_string()))
-    }
-}
-// impl<'i, E> From<E> for Error
-// where
-//     E: ParserError<&'i str> + AddContext<&'i str, StrContext> + ToString,
-// {
-//     fn from(e: E) -> Error {
-//         Error::ParseError(e.to_string().into())
-//     }
-// }
 #[cfg(any(feature = "logging", feature = "tracing"))]
 impl From<log::SetLoggerError> for Error {
     fn from(e: log::SetLoggerError) -> Error {
         Error::ConfigurationError(e.to_string())
     }
 }
-
-impl ParserError<&str> for Error {
-    type Inner = ParseError;
-
-    // Required methods
-    fn from_input(input: &&str) -> Self {
-        Error::ParseError(input.to_string().into())
-    }
-    fn into_inner(self) -> std::result::Result<Self::Inner, Self> {
-        Err(self.clone())
-    }
-}
-// impl<T> From<T> for Error
-// where
-//     T: std::error::Error + std::fmt::Display + Sized,
-// {
-//     fn from(e: T) -> Error {
-//         Error::ParseError(Into::<ParseError>::into(e.to_string()))
-//     }
-// }
 
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -194,25 +157,6 @@ impl ParseError {
     }
 }
 impl std::error::Error for ParseError {}
-impl ParserError<&str> for ParseError {
-    type Inner = ParseError;
-
-    fn from_input(input: &&str) -> Self {
-        ParseError::new::<String>(input.to_string().into()).with_input(input.to_string())
-    }
-    fn into_inner(self) -> std::result::Result<Self::Inner, Self> {
-        Err(self.clone())
-    }
-}
-impl<I, C> AddContext<I, C> for ParseError
-where
-    I: Display + Stream,
-    C: Display,
-{
-    fn add_context(self, input: &I, _token_start: &<I as Stream>::Checkpoint, context: C) -> Self {
-        self.with_input(input.to_string()).with_context(context.to_string())
-    }
-}
 impl From<String> for ParseError {
     fn from(message: String) -> ParseError {
         ParseError { message, context: None, input: None }
