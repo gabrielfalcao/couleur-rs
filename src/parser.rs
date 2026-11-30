@@ -3,7 +3,11 @@ use crate::{Color, Contrast, Error, Layer, Prefix, Reset, Result, Value};
 #[doc(inline)] pub use node::Node;
 #[doc(hidden)] pub mod converter;
 #[doc(inline)] pub use converter::tag_to_nodes;
-pub fn parse(left: &str) -> Result<Vec<Node>> {
+
+#[doc(hidden)] pub mod renderable;
+#[doc(inline)] pub use renderable::Renderable;
+
+pub fn parse_nodes(left: &str) -> Result<Vec<Node>> {
     let mut stream = left.to_string().chars().collect::<Vec<char>>();
     let mut result = Vec::<Node>::new();
     let mut current_tag = String::new();
@@ -31,13 +35,13 @@ mod tests {
     use crate::*;
     #[test]
     fn parse_reset() -> Result<()> {
-        let result = parse("{reset}")?;
+        let result = parse_nodes("{reset}")?;
         assert_eq!(result, vec![Node::Reset(Reset::default())]);
         Ok(())
     }
     #[test]
     fn parse_color_fg() -> Result<()> {
-        let result = parse("{fg:#91DB69}")?;
+        let result = parse_nodes("{fg:#91DB69}")?;
         assert_eq!(
             result,
             vec![
@@ -53,7 +57,7 @@ mod tests {
     }
     #[test]
     fn parse_color_with_contrast_web() -> Result<()> {
-        let result = parse("{fg:#91DB69@web}")?;
+        let result = parse_nodes("{fg:#91DB69@web}")?;
         assert_eq!(
             result,
             vec![
