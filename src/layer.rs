@@ -6,7 +6,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 #[cfg(feature = "tracing")] use tracing::{Level, instrument, span};
 
-use crate::{Color, Error, Result, ToAnsiEscSuffix};
+use crate::{Color, Error, Result, ToAnsiEscSuffix, Prefix, get_runtime_prefix};
 
 /// Represents the concept of "background" and "foreground" colors in a terminal
 #[derive(Clone, Copy, Debug, Default, PartialOrd, Ord, PartialEq, Eq, Serialize, Deserialize)]
@@ -40,6 +40,27 @@ impl Layer {
         #[cfg(feature = "tracing")]
         span!(Level::TRACE, "code", code);
         code
+    }
+    pub fn render_with_prefix(&self, prefix: Prefix) -> String {
+        format!("{prefix}1;{code}", code=self.code())
+    }
+    pub fn render(&self) -> String {
+        self.render_with_prefix(get_runtime_prefix())
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::*;
+    use pretty_assertions::assert_eq;
+
+    #[test]
+    fn test_render_with_prefix() {
+        assert_eq!(Layer::BG.render_with_prefix(Prefix::Octal), "\033[1;48");
+    }
+    #[test]
+    fn test_render() {
+        assert_eq!(Layer::BG.render(), "\x1b[1;48");
     }
 }
 
