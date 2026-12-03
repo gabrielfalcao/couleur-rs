@@ -152,7 +152,7 @@ impl FromStr for Layer {
         match REGEX_LAYER.captures(s) {
             Some(parsed) => {
                 let layer_s = parsed.name("layer");
-                let val = layer_s.map(|s| s.as_str().to_string()).unwrap_or_default();
+                let val = layer_s.map(|s| s.as_str().to_lowercase().to_string()).unwrap_or_default();
                 if val == "color" || val == "fg" {
                     Ok(Layer::FG)
                 } else if val == "bg" {

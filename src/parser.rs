@@ -72,4 +72,23 @@ mod tests {
         );
         Ok(())
     }
+    #[test]
+    fn parse_color_with_contrast_web_and_bg() -> Result<()> {
+        let result = parse_nodes("{bg:#484A77}{fg:#91DB69@web}")?;
+        assert_eq!(
+            result,
+            vec![
+                Node::Layer(Layer::BG),
+                Node::Color(Color::from_triple(Value(72.0), Value(74.0), Value(119.0))),
+                Node::Layer(Layer::FG),
+                Node::Color(Color::from_triple(
+                    Value::from(145),
+                    Value::from(219),
+                    Value::from(105)
+                )),
+                Node::Contrast(Contrast::Web),
+            ]
+        );
+        Ok(())
+    }
 }
