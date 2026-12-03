@@ -6,7 +6,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 #[cfg(feature = "tracing")] use tracing::{Level, instrument, span};
 
-use crate::{Color, Error, Result, ToAnsiEscSuffix, Prefix, get_runtime_prefix};
+use crate::{Color, Error, Prefix, Result, ToAnsiEscSuffix, get_runtime_prefix};
 
 /// Represents the concept of "background" and "foreground" colors in a terminal
 #[derive(Clone, Copy, Debug, Default, PartialOrd, Ord, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,7 +42,7 @@ impl Layer {
         code
     }
     pub fn render_with_prefix(&self, prefix: Prefix) -> String {
-        format!("{prefix}1;{code}", code=self.code())
+        format!("{prefix}1;{code}", code = self.code())
     }
     pub fn render(&self) -> String {
         self.render_with_prefix(get_runtime_prefix())
@@ -50,9 +50,31 @@ impl Layer {
 }
 #[cfg(test)]
 mod tests {
+    use std::str::FromStr;
+
+    use pretty_assertions::assert_eq;
+
     use super::*;
     use crate::*;
-    use pretty_assertions::assert_eq;
+
+    #[test]
+    fn parse_bg() -> Result<()> {
+        let result = "bg".parse::<Layer>().unwrap();
+        assert_eq!(result, Layer::BG);
+        Ok(())
+    }
+    #[test]
+    fn parse_color() -> Result<()> {
+        let result = "color".parse::<Layer>().unwrap();
+        assert_eq!(result, Layer::FG);
+        Ok(())
+    }
+    #[test]
+    fn parse_fg() -> Result<()> {
+        let result = "fg".parse::<Layer>().unwrap();
+        assert_eq!(result, Layer::FG);
+        Ok(())
+    }
 
     #[test]
     fn test_render_with_prefix() {
@@ -140,10 +162,9 @@ impl ValueEnum for Layer {
     }
 }
 
-pub static REGEX_LAYER: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"[{]((?<layer>(fg|color|bg):[#]?(?<color>[a-fA-F0-9]{6})))[}]")
-        .expect("valid regex")
-});
+pub static REGEX_LAYER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?<layer>fg|color|bg)").expect("valid regex"));
+
 
 impl FromStr for Layer {
     type Err = Error;
@@ -152,7 +173,10 @@ impl FromStr for Layer {
         match REGEX_LAYER.captures(s) {
             Some(parsed) => {
                 let layer_s = parsed.name("layer");
-                let val = layer_s.map(|s| s.as_str().to_lowercase().to_string()).unwrap_or_default();
+                dbg!(&layer_s);
+                let val =
+                    layer_s.map(|s| s.as_str().to_lowercase().to_string()).unwrap_or_default();
+                dbg!(&val);
                 if val == "color" || val == "fg" {
                     Ok(Layer::FG)
                 } else if val == "bg" {
@@ -161,7 +185,10 @@ impl FromStr for Layer {
                     Err(Error::RuntimeError(format!("unknown layer type {val:#?}")))
                 }
             }
-            None => Ok(Layer::FG),
+            None => {
+                log::error!("failed to capture regex from {REGEX_LAYER:#?}");
+                Ok(Layer::FG)
+            }
         }
     }
 }
