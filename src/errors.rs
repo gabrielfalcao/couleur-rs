@@ -27,6 +27,7 @@ pub enum Error {
     ClapError(String),
     ParseError(ParseError),
     TemplateParseError(String),
+    ContextError(String)
 }
 impl Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -47,6 +48,7 @@ impl Display for Error {
                 Error::ConfigurationError(value) => value.to_string(),
                 Error::ClapError(value) => value.to_string(),
                 Error::ParseError(value) => value.to_string(),
+                Error::ContextError(value) => value.to_string(),
                 Error::TemplateParseError(value) => value.to_string(),
             }
         )
@@ -68,6 +70,7 @@ impl Error {
             Error::ConfigurationError(value) => value.to_string(),
             Error::ClapError(value) => value.to_string(),
             Error::ParseError(value) => value.to_string(),
+            Error::ContextError(value) => value.to_string(),
             Error::TemplateParseError(value) => value.to_string(),
         }
         .to_string()
@@ -105,7 +108,11 @@ impl From<terminal_colorsaurus::Error> for Error {
         Error::TerminalQueryError(e.to_string())
     }
 }
-
+impl From<winnow::error::ContextError> for Error {
+    fn from(e: winnow::error::ContextError) -> Self {
+        Error::ContextError(e.to_string())
+    }
+}
 impl From<ParseIntError> for Error {
     fn from(e: ParseIntError) -> Self {
         Error::ParseError(Into::<ParseError>::into(e.to_string()))
