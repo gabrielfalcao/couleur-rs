@@ -15,7 +15,7 @@ pub fn tag_to_nodes(tag: &str) -> Result<Vec<Node>> {
 }
 
 pub fn parse_reset_nodes(tag: &str) -> Result<Vec<Node>> {
-    let regex_reset = Regex::new(r"^[{]reset[}]$").unwrap();
+    let regex_reset = Regex::new(r"[{]reset[}]").unwrap();
     if let Some(caps) = regex_reset.captures(&tag.to_lowercase()) {
         Ok(vec![Node::Reset(Reset::default())])
     } else {
@@ -24,7 +24,7 @@ pub fn parse_reset_nodes(tag: &str) -> Result<Vec<Node>> {
 }
 pub fn parse_color_fg_contrasted_nodes(tag: &str) -> Result<Vec<Node>> {
     let contrasted_regex_layered_color =
-        Regex::new(r"^[{](?<layer>fg|color):(?<color>#[a-fA-F0-9]{6})@(?<contrast>harmonic|none|read|high_bit|web)[}]$").unwrap();
+        Regex::new(r"[{](?<layer>fg|color):(?<color>#[a-fA-F0-9]{6})@(?<contrast>harmonic|none|read|high_bit|web)[}]").unwrap();
     if let Some(caps) = contrasted_regex_layered_color.captures(&tag.to_lowercase()) {
         let layer_name = caps.name("layer").expect("layer name").as_str().to_string();
         let color_name = caps.name("color").expect("color name").as_str().to_string();
@@ -39,7 +39,7 @@ pub fn parse_color_fg_contrasted_nodes(tag: &str) -> Result<Vec<Node>> {
 }
 pub fn parse_color_fg_nodes(tag: &str) -> Result<Vec<Node>> {
     let regex_layered_color =
-        Regex::new(r"^[{](?<layer>fg|color):(?<color>#[a-fA-F0-9]{6})[}]$").unwrap();
+        Regex::new(r"[{](?<layer>fg|color):(?<color>#[a-fA-F0-9]{6})[}]").unwrap();
     if let Some(caps) = regex_layered_color.captures(&tag.to_lowercase()) {
         let layer_name = caps.name("layer").expect("layer name").as_str().to_string();
         let color_name = caps.name("color").expect("color name").as_str().to_string();
@@ -52,7 +52,7 @@ pub fn parse_color_fg_nodes(tag: &str) -> Result<Vec<Node>> {
 }
 pub fn parse_color_bg_contrasted_nodes(tag: &str) -> Result<Vec<Node>> {
     let contrasted_regex_layered_color =
-        Regex::new(r"^[{](?<layer>bg):(?<color>#[a-fA-F0-9]{6})@(?<contrast>harmonic|none|read|high_bit|web)[}]$").unwrap();
+        Regex::new(r"[{](?<layer>bg):(?<color>#[a-fA-F0-9]{6})@(?<contrast>harmonic|none|read|high_bit|web)[}]").unwrap();
     if let Some(caps) = contrasted_regex_layered_color.captures(&tag.to_lowercase()) {
         let layer_name = caps.name("layer").expect("layer name").as_str().to_string();
         let color_name = caps.name("color").expect("color name").as_str().to_string();
@@ -66,8 +66,7 @@ pub fn parse_color_bg_contrasted_nodes(tag: &str) -> Result<Vec<Node>> {
     }
 }
 pub fn parse_color_bg_nodes(tag: &str) -> Result<Vec<Node>> {
-    let regex_layered_color =
-        Regex::new(r"^[{](?<layer>bg):(?<color>#[a-fA-F0-9]{6})[}]$").unwrap();
+    let regex_layered_color = Regex::new(r"[{](?<layer>bg):(?<color>#[a-fA-F0-9]{6})[}]").unwrap();
     if let Some(caps) = regex_layered_color.captures(&tag.to_lowercase()) {
         let layer_name = caps.name("layer").expect("layer name").as_str().to_string();
         let color_name = caps.name("color").expect("color name").as_str().to_string();
