@@ -7,25 +7,8 @@ use crate::{Color, Contrast, Error, Layer, Prefix, Reset, Result, Value};
 #[doc(hidden)] pub mod renderable;
 #[doc(inline)] pub use renderable::Renderable;
 
-pub fn parse_nodes(left: &str) -> Result<Vec<Node>> {
-    let mut stream = left.to_string().chars().collect::<Vec<char>>();
-    let mut result = Vec::<Node>::new();
-    let mut current_tag = String::new();
-    let len = stream.len();
-    let mut in_tag = false;
-    for (i, c) in stream.into_iter().enumerate() {
-        if c == '{' {
-            in_tag = true
-        } else if in_tag && c != '}' {
-            current_tag.push(c);
-        } else if in_tag && c == '}' {
-            result.extend(tag_to_nodes(&current_tag));
-            current_tag = String::new();
-            in_tag = false;
-        } else {
-            current_tag.push(c);
-        }
-    }
+pub fn parse_nodes(val: &str) -> Result<Vec<Node>> {
+    let result = tag_to_nodes(val)?;
     Ok(result)
 }
 

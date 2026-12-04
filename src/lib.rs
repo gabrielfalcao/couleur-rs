@@ -44,7 +44,7 @@ pub use util::{
 
 #[doc(hidden)] pub mod errors;
 #[doc(inline)]
-pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, ParseError, Result};
+pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, Result};
 
 #[doc(hidden)] pub mod layer;
 #[doc(hidden)] pub mod macros;

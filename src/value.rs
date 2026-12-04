@@ -15,7 +15,7 @@ use serde::{
     de::{Error as SerdeError, Visitor},
 };
 
-use crate::{ConversionToU8Error, Error, ParseError, Result, SINGLE_BAND_HEX_RGB_REGEX, impl_op};
+use crate::{ConversionToU8Error, Error, Result, SINGLE_BAND_HEX_RGB_REGEX, impl_op};
 
 /// Value is a container of float values used within [`crate::Color`]
 /// for each RGB band (red, green blue).
@@ -159,12 +159,9 @@ impl FromStr for Value {
                 let parsed = u8::from_str_radix(band, 16)?;
                 Ok(Value(parsed as f32))
             }
-            None => Err(Error::ParseError(
-                ParseError::new(format!(
-                    "cannot parse RGB value (number from 0 to 255) from {value:#?}"
-                ))
-                .with_input(value.to_string()),
-            )),
+            None => Err(Error::ParseError(format!(
+                "cannot parse RGB value (number from 0 to 255) from {value:#?}"
+            ))),
             // None => match SINGLE_BAND_DECIMAL_RGB_REGEX.captures(value) {
             //
             //     Some(band) => match band.name("band") {

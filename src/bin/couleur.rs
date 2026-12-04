@@ -11,8 +11,7 @@ use couleur_rs::{
     render,
     dispatch::ParserDispatcher,
 };
-// use winnow::{Parser as _};
-use winnow::error::ContextError;
+
 #[derive(Parser, Debug, Clone)]
 #[command(
     author = "Gabriel Falcão <gabrielteratos@gmail.com",
