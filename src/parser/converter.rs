@@ -1,5 +1,4 @@
 use std::str::FromStr;
-
 use regex::Regex;
 
 use crate::{Color, Layer, Node, Prefix, Reset, Contrast};
