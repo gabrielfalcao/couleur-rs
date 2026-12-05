@@ -1,4 +1,6 @@
 #![allow(unused)]
+use std::{collections::HashMap, str};
+
 use crate::{Color, Contrast, Error, Layer, Prefix, Reset, Value};
 #[doc(hidden)] pub mod node;
 #[doc(inline)] pub use node::Node;
@@ -12,6 +14,7 @@ use winnow::{
     ascii::float,
     combinator::{
         alt,
+        cut_err,
         delimited,
         dispatch,
         empty,
@@ -26,22 +29,29 @@ use winnow::{
     },
     error::{AddContext, ParserError, StrContext},
     prelude::*,
-    stream::Stream,
-    token::{any, literal, none_of, take, take_while},
+    stream::{Partial, Stream},
+    token::{any, literal, none_of, rest, take, take_while},
 };
-pub fn parse_tag_reset(input: &mut str) -> Result<Node> {
-    let actual = literal(format!("reset")).parse_next(input);
-    Ok(actual)
+fn reset<'i, E: ParserError<Stream<'i>>>(input: &mut Stream<'i>) -> ModalResult<&'i str, E> {
+    "reset".parse_next(input)
 }
-pub fn node(input: &mut str) -> Result<Node> {
-    //let start = input.checkpoint();
+
+fn node<'i, E: ParserError<Stream<'i>> + AddContext<Stream<'i>, StrContext>>(
+    input: &mut Stream<'i>,
+) -> ModalResult<Node, E> {
+    // `alt` combines the each value parser. It returns the result of the first
+    // successful parser, or an error
     alt((
-        // {reset}
-        parse_tag_reset,
+        reset.value(Node::Reset(Reset::default())),
+        // text.map(Node::Text),
     ))
+    .parse_next(input)
 }
-pub fn parse_nodes(input: &mut str) -> Result<Vec<Node>> {
-    repeat(0.., delimited("{", node, "}").parse_next(input)).parse_next(input)
+
+pub fn parse_nodes<'i, T: Stream<'i>, E: ParserError<T> + AddContext<Stream<'i>, StrContext>>(
+    input: &mut T,
+) -> ModalResult<Node, E> {
+    delimited("{", node, "}").parse_next(input)
 }
 
 #[cfg(test)]

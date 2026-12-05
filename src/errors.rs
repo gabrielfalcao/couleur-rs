@@ -27,7 +27,7 @@ pub enum Error {
     ClapError(String),
     ParseError(ParseError),
     TemplateParseError(String),
-    ContextError(String)
+    ContextError(String),
 }
 impl Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -110,6 +110,11 @@ impl From<terminal_colorsaurus::Error> for Error {
 }
 impl From<winnow::error::ContextError> for Error {
     fn from(e: winnow::error::ContextError) -> Self {
+        Error::ContextError(e.to_string())
+    }
+}
+impl From<ErrMode<_>> for Error {
+    fn from(e: ErrMode<_>) -> Self {
         Error::ContextError(e.to_string())
     }
 }
