@@ -123,4 +123,4 @@ pub fn get_runtime_prefix() -> Prefix {
 #[doc(inline)] pub use reset::Reset;
 
 #[doc(hidden)] pub mod parser;
-#[doc(inline)] pub use parser::{Node, parse_nodes, tag_to_nodes};
+#[doc(inline)] pub use parser::{Node, tag_to_nodes};

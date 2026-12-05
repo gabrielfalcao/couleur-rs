@@ -7,10 +7,6 @@ use crate::{Color, Contrast, Error, Layer, Prefix, Reset, Result, Value};
 #[doc(hidden)] pub mod renderable;
 #[doc(inline)] pub use renderable::Renderable;
 
-pub fn parse_nodes(val: &str) -> Result<Vec<Node>> {
-    let result = tag_to_nodes(val)?;
-    Ok(result)
-}
 
 #[cfg(test)]
 mod tests {
@@ -18,13 +14,13 @@ mod tests {
     use crate::*;
     #[test]
     fn parse_reset() -> Result<()> {
-        let result = parse_nodes("{reset}")?;
+        let result = tag_to_nodes("{reset}")?;
         assert_eq!(result, vec![Node::Reset(Reset::default())]);
         Ok(())
     }
     #[test]
     fn parse_color_fg() -> Result<()> {
-        let result = parse_nodes("{fg:#91DB69}")?;
+        let result = tag_to_nodes("{fg:#91DB69}")?;
         assert_eq!(
             result,
             vec![
@@ -40,7 +36,7 @@ mod tests {
     }
     #[test]
     fn parse_color_with_contrast_web() -> Result<()> {
-        let result = parse_nodes("{fg:#91DB69@web}")?;
+        let result = tag_to_nodes("{fg:#91DB69@web}")?;
         assert_eq!(
             result,
             vec![
@@ -57,7 +53,7 @@ mod tests {
     }
     #[test]
     fn parse_color_with_contrast_web_and_bg() -> Result<()> {
-        let result = parse_nodes("{bg:#484A77}{fg:#323353@web}")?;
+        let result = tag_to_nodes("{bg:#484A77}{fg:#323353@web}")?;
         assert_eq!(
             result,
             vec![
