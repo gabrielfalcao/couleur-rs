@@ -47,9 +47,9 @@ impl ParserDispatcher<Error> for Cli {
         let result = self.rendered()?;
 
         if self.escape {
-            println!("{result:#?}");
+            println!("{result:#?}\x1b[0m");
         } else {
-            println!("{result}");
+            println!("{result}\x1b[0m");
         }
 
         Ok(())

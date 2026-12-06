@@ -74,7 +74,8 @@ impl Terminal {
 
     /// returns a [`TerminalInfo`] by querying the terminal's
     /// background and foreground colors and computing their luminance
-    /// to obtain all the details in [`TerminalInfo`].
+    /// to obtain all the details in [`TerminalInfo`]. Think of this
+    /// as the "main" constructor for [`TerminalInfo`]
     pub fn info() -> TerminalInfo {
         let background = match Terminal::background_color() {
             Ok(color) => color,
