@@ -4,7 +4,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::{AnsiRenderable, Prefix, ToAnsiEscSuffix};
 
-
 /// Represents the ansi code `[0m` without any [ansi escape](https://en.wikipedia.org/wiki/C0_and_C1_control_codes#ESC) prefix
 #[derive(Clone, Debug, Copy, Default, PartialOrd, Ord, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Reset {
@@ -22,9 +21,8 @@ impl ToAnsiEscSuffix for Reset {
     }
 }
 impl AnsiRenderable for Reset {
-
     fn render(&self) -> String {
-        vec![Prefix::default().render(), "0m".to_string()].join("")
+        vec![self.prefix.unwrap_or_else(|| Prefix::default()).render(), "0m".to_string()].join("")
     }
 }
 

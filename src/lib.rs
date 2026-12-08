@@ -10,15 +10,6 @@
 //! let lightest_pink = "#FDCBB0".parse::<Color>()?;
 //! ```
 //!
-//! ## Applying Contrast
-//! ```rust
-//! let dark_pink = "#C32454".parse::<Color>()?;
-//! let darkest_pink = "#831C5D".parse::<Color>()?;
-//! let light_pink = "#FCA790".parse::<Color>()?;
-//! let lightest_pink = "#FDCBB0".parse::<Color>()?;
-//!
-//! assert_eq!(
-//!     dark_pink.to_triple(),
 use std::sync::LazyLock;
 
 use lazy_mut::LazyMut;
