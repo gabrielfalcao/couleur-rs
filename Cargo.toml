@@ -5,7 +5,7 @@ description = "parse, apply contrast algorithms to ANSI RGB colors and print tex
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 edition = "2024"
-autoexamples = false
+autoexamples = true
 autobenches = false
 autotests = false
 
