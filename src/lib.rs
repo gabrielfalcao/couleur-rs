@@ -9,7 +9,6 @@
 //! let light_pink = "#FCA790".parse::<Color>()?;
 //! let lightest_pink = "#FDCBB0".parse::<Color>()?;
 //! ```
-//!
 use std::sync::LazyLock;
 
 use lazy_mut::LazyMut;
@@ -29,9 +28,6 @@ pub use util::{
 
 #[doc(hidden)] pub mod to_ansi;
 #[doc(inline)] pub use to_ansi::ToAnsi;
-
-#[doc(hidden)] pub mod templating;
-#[doc(inline)] pub use templating::{REGEX, render};
 
 #[doc(hidden)] pub mod errors;
 #[doc(inline)]
@@ -110,3 +106,6 @@ pub fn get_runtime_prefix() -> Prefix {
 
 #[doc(hidden)] pub mod reset;
 #[doc(inline)] pub use reset::Reset;
+
+#[doc(hidden)] pub mod templating;
+#[doc(inline)] pub use templating::{Element, parse_elements, render};

@@ -7,7 +7,7 @@ license = "MIT OR Apache-2.0"
 edition = "2024"
 autoexamples = true
 autobenches = false
-autotests = false
+autotests = true
 
 homepage = "https://crates.io/crates/couleur-rs"
 documentation = "https://docs.rs/couleur-rs"
@@ -45,7 +45,7 @@ clap = { version = "4.6.1", features = ["derive", "env", "string", "unicode", "w
 heck = "0.5.0"
 iocore = "3.1.0"
 regex = "1.12.4"
-winnow = { version = "1.0.4", features = ["debug", "parser"] }
+winnow = { version = "1.0.4", features = ["parser"] }
 
 serde = { version = "1.0.228", features = ["derive"] }
 terminal-colorsaurus = "1.0.3"
@@ -87,35 +87,35 @@ name = "couleur"
 path = "src/bin/couleur.rs"
 bench = false
 doc = false
-test = false
+test = true
 
 [[bin]]
 name = "debug"
 path = "src/bin/debug.rs"
 bench = false
 doc = false
-test = false
+test = true
 
 [[bin]]
 name = "hex-to-bin"
 path = "src/bin/hex-to-bin.rs"
 bench = false
 doc = false
-test = false
+test = true
 
 [[bin]]
 name = "terminal-info"
 path = "src/bin/terminal-info.rs"
 bench = false
 doc = false
-test = false
+test = true
 
 [[bin]]
 name = "contrast"
 path = "src/bin/contrast.rs"
 bench = false
 doc = false
-test = false
+test = true
 
 # [[test]]
 # name = "test_terminal"
@@ -131,10 +131,6 @@ name = "test_float"
 path = "./tests/test_float.rs"
 
 [[test]]
-name = "test_templating"
-path = "./tests/test_templating.rs"
-
-[[test]]
 name = "test_rgb_color"
 path = "./tests/test_rgb_color.rs"
 
@@ -148,6 +144,7 @@ path = "./tests/test_rgb_value_ops.rs"
 
 
 [dev-dependencies]
+k9 = "0.12.0"
 pretty_assertions = "1.4.1"
 
 [profile.release] # https://github.com/johnthagen/min-sized-rust

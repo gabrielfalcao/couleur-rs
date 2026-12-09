@@ -10,7 +10,7 @@ fn make_simple_test_colorizer(
     prefix: Option<Prefix>,
 ) -> AnsiColorizer {
     let contrast = Contrast::None;
-    let reset = Reset::After;
+    let reset = Reset::default();
     let wrap = Wrap::Before;
     let colorizer = AnsiColorizer { bg, fg, contrast, wrap, prefix, reset };
     colorizer
