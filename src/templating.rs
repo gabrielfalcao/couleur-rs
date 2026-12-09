@@ -12,7 +12,7 @@ use winnow::{
     token::{any, one_of, rest, take, take_till, take_until},
 };
 
-use crate::{Color, Contrast, Layer, Prefix, ToAnsiEscSuffix, Error};
+use crate::{Color, Contrast, Error, Layer, Prefix, ToAnsiEscSuffix};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Element<'i> {
     Reset,
@@ -89,6 +89,7 @@ pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<Stri
     let mut input = &mut orig.as_str();
     let mut elements =
         parse_elements(&mut input).map_err(|e| Error::TemplateParseError(e.to_string()))?;
+    let mut current_contrast: Option<Contrast> = None;
     let mut index = 0;
     while index < elements.len() {
         parts.push(match elements[index] {
@@ -98,12 +99,25 @@ pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<Stri
             Element::Text(text) => text.to_string(),
             Element::Color(fg) => {
                 let layer = Layer::FG.to_ansi_esc_suffix();
-                let color = Color::from(fg).to_ansi_esc_suffix();
+                let color = Color::from(fg);
+                let color = if let Some(contrast) = current_contrast {
+                    contrast.apply(color, Layer::FG)
+                } else {
+                    color
+                };
+                let color = color.to_ansi_esc_suffix();
                 format!("{prefix}{layer}{color}")
             }
             Element::BackgroundColor(bg) => {
                 let layer = Layer::BG.to_ansi_esc_suffix();
-                let color = Color::from(bg).to_ansi_esc_suffix();
+                let color = Color::from(bg);
+                let color = if let Some(contrast) = current_contrast {
+                    contrast.apply(color, Layer::BG)
+                } else {
+                    color
+                };
+                let color = color.to_ansi_esc_suffix();
+
                 format!("{prefix}{layer}{color}")
             }
             Element::Contrast(contrast) => {
