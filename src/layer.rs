@@ -51,7 +51,7 @@ impl Display for Layer {
 impl ToAnsiEscSuffix for Layer {
     fn to_ansi_esc_suffix(&self) -> String {
         let code = self.code();
-        format!("{code};")
+        format!("1;{code};")
     }
 }
 

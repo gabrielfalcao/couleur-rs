@@ -22,9 +22,9 @@ use crate::{
     Layer,
     Prefix,
     Result,
+    RgbTriple,
     Terminal,
     ToAnsiEscSuffix,
-    RgbTriple,
     Value,
     convert_ansi256_to_rgb_triple,
     max_rgb,
@@ -365,6 +365,11 @@ impl From<RgbTriple> for Color {
         Color(Value::from(triple.red()), Value::from(triple.green()), Value::from(triple.blue()))
     }
 }
+impl From<(u8, u8, u8)> for Color {
+    fn from(triple: (u8, u8, u8)) -> Color {
+        Color(Value::from(triple.0), Value::from(triple.1), Value::from(triple.2))
+    }
+}
 impl From<u8> for Color {
     fn from(ansi_256: u8) -> Color {
         let (red, green, blue) = convert_ansi256_to_rgb_triple(ansi_256);
@@ -381,22 +386,22 @@ pub enum RGBParseError {
     HexParseError(String),
 }
 
-impl<T> From<(T, T, T)> for Color
-where
-    T: Deref<Target = u8> + Copy,
-{
-    fn from(triple: (T, T, T)) -> Color {
-        let (into_red, into_green, into_blue) = triple;
-        let red = *into_red;
-        let green = *into_green;
-        let blue = *into_blue;
-        Color(
-            Value::from_u8(red).expect("red from u8"),
-            Value::from_u8(green).expect("green from u8"),
-            Value::from_u8(blue).expect("blue from u8"),
-        )
-    }
-}
+// impl<T> From<(T, T, T)> for Color
+// where
+//     T: Deref<Target = u8> + Copy,
+// {
+//     fn from(triple: (T, T, T)) -> Color {
+//         let (into_red, into_green, into_blue) = triple;
+//         let red = *into_red;
+//         let green = *into_green;
+//         let blue = *into_blue;
+//         Color(
+//             Value::from_u8(red).expect("red from u8"),
+//             Value::from_u8(green).expect("green from u8"),
+//             Value::from_u8(blue).expect("blue from u8"),
+//         )
+//     }
+// }
 
 impl FromStr for Color {
     type Err = Error;
@@ -510,7 +515,6 @@ impl<'de> Deserialize<'de> for Color {
 // <<<   ///        SS  EE       RR  RR   DD   DD  EE       >>>
 //  <<< ///     SSSSS   EEEEEEE  RR   RR  DDDDDD   EEEEEEE >>>
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 
 #[cfg(test)]
 mod test {

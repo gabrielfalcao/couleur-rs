@@ -35,7 +35,7 @@ impl Cli {
         self.text.join(" ")
     }
     pub fn rendered(&self) -> Result<String> {
-        let result = render(&self.text())?;
+        let result = render(&self.text(), None)?;
 
         Ok(result)
     }

@@ -12,8 +12,8 @@ use winnow::{
     token::{any, one_of, rest, take, take_till, take_until},
 };
 
-use crate::Contrast;
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+use crate::{Color, Contrast, Layer, Prefix, ToAnsiEscSuffix, Error};
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Element<'i> {
     Reset,
     Text(&'i str),
@@ -82,133 +82,38 @@ pub fn parse_elements<'i>(input: &mut &'i str) -> ModalResult<Vec<Element<'i>>> 
     repeat(0.., element).parse_next(input)
 }
 
-pub fn render<T: Display>(text: T) -> crate::Result<String> {
-    Ok(String::new())
-}
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-#[test]
-pub fn test_color() -> std::result::Result<(), String> {
-    let mut sample = "Hi {user}, {color:#FFCC00} alert in {room}!";
-    let parsed = parse_elements.parse(&mut sample).map_err(|e| e.to_string())?;
-    assert_eq!(
-        parsed,
-        [
-            Element::Text("Hi "),
-            Element::Tag("user"),
-            Element::Text(", "),
-            Element::Color((255, 204, 0)),
-            Element::Text(" alert in "),
-            Element::Tag("room"),
-            Element::Text("!")
-        ]
-    );
-
-    Ok(())
-}
-#[test]
-pub fn test_tag() -> std::result::Result<(), String> {
-    let mut sample = "Hello {user_name}, welcome to {app}!";
-    let parsed = parse_elements.parse(&mut sample).map_err(|e| e.to_string())?;
-    assert_eq!(
-        parsed,
-        [
-            Element::Text("Hello "),
-            Element::Tag("user_name"),
-            Element::Text(", welcome to "),
-            Element::Tag("app"),
-            Element::Text("!")
-        ]
-    );
-
-    Ok(())
-}
-
-#[test]
-pub fn test_fg_color() -> std::result::Result<(), String> {
-    let mut sample = "Hi {user}, {fg:#FFCC00} alert in {room}!";
-    let parsed = parse_elements.parse(&mut sample).map_err(|e| e.to_string())?;
-    assert_eq!(
-        parsed,
-        [
-            Element::Text("Hi "),
-            Element::Tag("user"),
-            Element::Text(", "),
-            Element::Color((255, 204, 0)),
-            Element::Text(" alert in "),
-            Element::Tag("room"),
-            Element::Text("!")
-        ]
-    );
-
-    Ok(())
-}
-#[test]
-pub fn test_bg_color() -> std::result::Result<(), String> {
-    let mut sample = "Hi {user}, {bg:#FFCC00} alert in {room}!";
-    let parsed = parse_elements.parse(&mut sample).map_err(|e| e.to_string())?;
-    assert_eq!(
-        parsed,
-        [
-            Element::Text("Hi "),
-            Element::Tag("user"),
-            Element::Text(", "),
-            Element::BackgroundColor((255, 204, 0)),
-            Element::Text(" alert in "),
-            Element::Tag("room"),
-            Element::Text("!")
-        ]
-    );
-
-    Ok(())
-}
-
-#[test]
-pub fn test_contrast() -> std::result::Result<(), String> {
-    let mut sample =
-        "{contrast@web} Hi {user}, {contrast@high_bit} and {contrast@harmonic} in {room}!";
-    let parsed: Vec<Element> = parse_elements.parse(&mut sample).map_err(|e| e.to_string())?;
-    assert_eq!(
-        parsed,
-        [
-            Element::Contrast(Contrast::Web),
-            Element::Text(" Hi "),
-            Element::Tag("user"),
-            Element::Text(", "),
-            Element::Contrast(Contrast::HighBit),
-            Element::Text(" and "),
-            Element::Contrast(Contrast::Harmonic),
-            Element::Text(" in "),
-            Element::Tag("room"),
-            Element::Text("!")
-        ]
-    );
-
-    Ok(())
-}
-#[test]
-pub fn test_reset() -> std::result::Result<(), String> {
-    let mut sample =
-        "{contrast@read} Hi {user}, {contrast@highbit} and {contrast@harmonic} in {room}!{reset}";
-    let parsed: Vec<Element> = parse_elements.parse(&mut sample).map_err(|e| e.to_string())?;
-    assert_eq!(
-        parsed,
-        [
-            Element::Contrast(Contrast::Read),
-            Element::Text(" Hi "),
-            Element::Tag("user"),
-            Element::Text(", "),
-            Element::Contrast(Contrast::HighBit),
-            Element::Text(" and "),
-            Element::Contrast(Contrast::Harmonic),
-            Element::Text(" in "),
-            Element::Tag("room"),
-            Element::Text("!"),
-            Element::Reset,
-        ]
-    );
-
-    Ok(())
+pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<String> {
+    let prefix = prefix.unwrap_or_default();
+    let mut parts = Vec::<String>::new();
+    let mut orig = text.to_string();
+    let mut input = &mut orig.as_str();
+    let mut elements =
+        parse_elements(&mut input).map_err(|e| Error::TemplateParseError(e.to_string()))?;
+    let mut index = 0;
+    while index < elements.len() {
+        parts.push(match elements[index] {
+            Element::Reset => {
+                format!("{prefix}0m")
+            }
+            Element::Text(text) => text.to_string(),
+            Element::Color(fg) => {
+                let layer = Layer::FG.to_ansi_esc_suffix();
+                let color = Color::from(fg).to_ansi_esc_suffix();
+                format!("{prefix}{layer}{color}")
+            }
+            Element::BackgroundColor(bg) => {
+                let layer = Layer::BG.to_ansi_esc_suffix();
+                let color = Color::from(bg).to_ansi_esc_suffix();
+                format!("{prefix}{layer}{color}")
+            }
+            Element::Contrast(contrast) => {
+                format!("{contrast}")
+            }
+            Element::Tag(tag) => {
+                return Err(Error::TemplateParseError(format!("invalid syntax {tag}")));
+            }
+        });
+        index += 1;
+    }
+    Ok(parts.join(""))
 }

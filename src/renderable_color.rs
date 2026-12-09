@@ -33,7 +33,7 @@ impl RenderableColor {
     #[cfg_attr(feature = "tracing", instrument)]
     pub fn render_all(&self) -> String {
         let prefix = self.prefix.unwrap_or_default().to_string();
-        let layer = self.layer.unwrap_or_default().to_ansi_esc_suffix();
+        let layer = format!("1;{}", self.layer.unwrap_or_default().to_ansi_esc_suffix());
         let color = if let Some(contrast) = self.contrast {
             contrast.apply(self.color, self.layer.unwrap_or_default())
         } else {
@@ -114,15 +114,15 @@ mod tests {
     fn test_render_color_defaults_to_foreground_layer() -> Result<()> {
         let color = RenderableColor::new("#F9C22B".parse::<Color>()?);
 
-        assert_eq!(color.to_ansi_esc_suffix(), "38;2;249;194;43m");
-        assert_eq!(color.render(), "\x1b[38;2;249;194;43m");
+        assert_eq!(color.to_ansi_esc_suffix(), "1;38;2;249;194;43m");
+        assert_eq!(color.render(), "\x1b[1;38;2;249;194;43m");
         Ok(())
     }
     #[test]
     fn test_render_color_defaults_to_background_layer() -> Result<()> {
         let color = RenderableColor::new("#F9C22B".parse::<Color>()?).with_layer(Layer::BG);
-        assert_eq!(color.to_ansi_esc_suffix(), "48;2;249;194;43m");
-        assert_eq!(color.render(), "\x1b[48;2;249;194;43m");
+        assert_eq!(color.to_ansi_esc_suffix(), "1;48;2;249;194;43m");
+        assert_eq!(color.render(), "\x1b[1;48;2;249;194;43m");
         Ok(())
     }
 }
