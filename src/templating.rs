@@ -1,15 +1,17 @@
 #![allow(unused)]
 use std::fmt::Display;
+
 use winnow::{
     Parser,
     Result,
     ascii::{alphanumeric0, hex_digit1},
-    combinator::{alt, delimited, opt, preceded, repeat, terminated},
+    combinator::{alt, cut_err, delimited, opt, preceded, repeat, terminated},
     error::{ContextError, ParserError, StrContext, StrContextValue},
     prelude::*,
     stream::{AsChar, Stream},
     token::{any, one_of, rest, take, take_till, take_until},
 };
+
 use crate::Contrast;
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Element<'i> {
@@ -60,7 +62,6 @@ fn contrast<'i>(input: &mut &'i str) -> ModalResult<Contrast> {
         "highbit".value(Contrast::HighBit),
         "harmonic".value(Contrast::Harmonic),
     ));
-
     delimited('{', preceded("contrast@", mode), '}').parse_next(input)
 }
 fn element<'i>(input: &mut &'i str) -> ModalResult<Element<'i>> {
@@ -166,7 +167,8 @@ pub fn test_bg_color() -> std::result::Result<(), String> {
 
 #[test]
 pub fn test_contrast() -> std::result::Result<(), String> {
-    let mut sample = "{contrast@web} Hi {user}, {contrast@high_bit} and {contrast@harmonic} in {room}!";
+    let mut sample =
+        "{contrast@web} Hi {user}, {contrast@high_bit} and {contrast@harmonic} in {room}!";
     let parsed: Vec<Element> = parse_elements.parse(&mut sample).map_err(|e| e.to_string())?;
     assert_eq!(
         parsed,
@@ -188,7 +190,8 @@ pub fn test_contrast() -> std::result::Result<(), String> {
 }
 #[test]
 pub fn test_reset() -> std::result::Result<(), String> {
-    let mut sample = "{contrast@read} Hi {user}, {contrast@highbit} and {contrast@harmonic} in {room}!{reset}";
+    let mut sample =
+        "{contrast@read} Hi {user}, {contrast@highbit} and {contrast@harmonic} in {room}!{reset}";
     let parsed: Vec<Element> = parse_elements.parse(&mut sample).map_err(|e| e.to_string())?;
     assert_eq!(
         parsed,
