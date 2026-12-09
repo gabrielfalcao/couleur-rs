@@ -23,9 +23,6 @@ pub use util::{
     serialize_static_str_to_string,
 };
 
-#[doc(hidden)] pub mod ansi_colorizer;
-#[doc(inline)] pub use ansi_colorizer::AnsiColorizer;
-
 #[doc(hidden)] pub mod to_ansi;
 #[doc(inline)] pub use to_ansi::ToAnsi;
 
