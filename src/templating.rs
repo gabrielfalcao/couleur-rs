@@ -89,10 +89,8 @@ pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<Stri
     let mut input = &mut orig.as_str();
     let mut elements =
         parse_elements(&mut input).map_err(|e| Error::TemplateParseError(e.to_string()))?;
-    let mut current_contrast: Option<Contrast> = None;
-    let mut current_color: Option<Color> = None;
-    let mut current_layer: Option<Layer> = None;
     let mut index = 0;
+    let mut current_contrast: Option<Contrast> = None;
     while index < elements.len() {
         parts.push(match elements[index] {
             Element::Reset => {
@@ -102,18 +100,13 @@ pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<Stri
             Element::Color(fg) => {
                 let layer = Layer::FG.to_ansi_esc_suffix();
                 let color = Color::from(fg);
-                current_color = Some(color);
-                current_layer = Some(Layer::FG);
                 let color = if let Some(contrast) = current_contrast {
-                    let color = contrast.apply(color, Layer::FG);
                     current_contrast = None;
-                    color
+                    contrast.apply(color, Layer::BG)
                 } else {
                     color
                 };
-                current_contrast = None;
-                current_color = Some(color);
-                current_layer = Some(Layer::FG);
+
                 let color = color.to_ansi_esc_suffix();
                 format!("{prefix}{layer}{color}")
             }
@@ -121,25 +114,17 @@ pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<Stri
                 let layer = Layer::BG.to_ansi_esc_suffix();
                 let color = Color::from(bg);
                 let color = if let Some(contrast) = current_contrast {
+                    current_contrast = None;
                     contrast.apply(color, Layer::BG)
                 } else {
                     color
                 };
-                current_contrast = None;
-                current_color = Some(color);
-                current_layer = Some(Layer::BG);
-
                 let color = color.to_ansi_esc_suffix();
                 format!("{prefix}{layer}{color}")
             }
             Element::Contrast(contrast) => {
-                if let Some(color) = current_color {
-                    let color = contrast.apply(color, current_layer.unwrap());
-                    current_contrast = Some(contrast);
-                    format!("{color}")
-                } else {
-                    String::new()
-                }
+                current_contrast = Some(contrast);
+                String::new()
             }
             Element::Tag(tag) => {
                 return Err(Error::TemplateParseError(format!("invalid syntax {tag}")));
