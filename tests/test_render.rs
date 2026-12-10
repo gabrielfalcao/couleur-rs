@@ -1,4 +1,4 @@
-use couleur_rs::{Error, Result, parse_elements, render};
+use couleur_rs::{Result, render};
 
 #[test]
 fn test_render_color_and_text() -> Result<()> {

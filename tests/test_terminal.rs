@@ -1,4 +1,4 @@
-use couleur_rs::{Color, Error, Result, Terminal};
+use couleur_rs::{Result, Terminal};
 
 #[test]
 fn test_terminal_luminance_functions() -> Result<()> {
