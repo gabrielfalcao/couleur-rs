@@ -26,6 +26,7 @@ pub enum Error {
     ClapError(String),
     ParseError(ParseError),
     TemplateParseError(String),
+    WinnowParseError(String),
 }
 impl Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -41,6 +42,7 @@ impl Display for Error {
                 Error::RenderError(value) => value.to_string(),
                 Error::YamlError(value) => value.to_string(),
                 Error::JsonError(value) => value.to_string(),
+                Error::WinnowParseError(value) => value.to_string(),
                 Error::InitializationError(value) => value.to_string(),
                 Error::ConfigurationError(value) => value.to_string(),
                 Error::ClapError(value) => value.to_string(),
@@ -61,6 +63,7 @@ impl Error {
             Error::RenderError(value) => value.to_string(),
             Error::YamlError(value) => value.to_string(),
             Error::JsonError(value) => value.to_string(),
+            Error::WinnowParseError(value) => value.to_string(),
             Error::InitializationError(value) => value.to_string(),
             Error::ConfigurationError(value) => value.to_string(),
             Error::ClapError(value) => value.to_string(),
@@ -80,6 +83,16 @@ impl From<std::io::Error> for Error {
 impl From<iocore::Error> for Error {
     fn from(e: iocore::Error) -> Self {
         Error::IOError(e.to_string())
+    }
+}
+impl From<ParseError> for Error {
+    fn from(e: ParseError) -> Self {
+        Error::ParseError(e)
+    }
+}
+impl From<winnow::error::ParseError<&str, ContextError>> for Error{
+    fn from(e: winnow::error::ParseError<&str, ContextError>) -> Self {
+        Error::WinnowParseError(e.to_string())
     }
 }
 impl From<serde_yaml::Error> for Error {
