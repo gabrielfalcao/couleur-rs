@@ -17,8 +17,8 @@ use winnow::error::ContextError;
 #[command(
     author = "Gabriel Falcão <gabrielteratos@gmail.com",
     version,
-    about,
-    long_about = "render, manipulate, apply contrast algorithms to RGB colors and print in ANSI code"
+    long_about = "renders colored text in the background or foreground, and optionally apply a contrast algorithm",
+    about = "render colored text"
 )]
 pub struct Cli {
     #[arg(required = true)]
