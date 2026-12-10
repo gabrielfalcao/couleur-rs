@@ -56,6 +56,7 @@ fn text<'i>(input: &mut &'i str) -> ModalResult<&'i str> {
 /// Parses `{contrast@<mode>}` into a `Contrast` variant.
 fn contrast<'i>(input: &mut &'i str) -> ModalResult<Contrast> {
     let mode = alt((
+        "none".value(Contrast::None),
         "web".value(Contrast::Web),
         "read".value(Contrast::Read),
         "high_bit".value(Contrast::HighBit),
