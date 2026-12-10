@@ -52,7 +52,7 @@ impl Display for Prefix {
             match self {
                 Prefix::Octal => "\033",
                 Prefix::Hex => "\x1b",
-                Prefix::Unicode => "\u{1b}",
+                Prefix::Unicode => r"\u{1b}",
                 Prefix::Escape => r"\E",
             }
         )

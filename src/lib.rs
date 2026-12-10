@@ -23,8 +23,6 @@ pub use util::{
     serialize_static_str_to_string,
 };
 
-#[doc(hidden)] pub mod to_ansi;
-#[doc(inline)] pub use to_ansi::ToAnsi;
 
 #[doc(hidden)] pub mod errors;
 #[doc(inline)]
@@ -54,7 +52,7 @@ pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, ParseEr
 #[doc(hidden)] pub use testing::global_setup;
 
 #[doc(hidden)] pub mod traits;
-#[doc(inline)] pub use traits::{AnsiRenderable, ToAnsiEscSuffix};
+#[doc(inline)] pub use traits::{AnsiRenderable, ToAnsiEscSuffix, ToAnsi};
 
 #[doc(hidden)] pub mod renderable_color;
 #[doc(inline)] pub use renderable_color::RenderableColor;

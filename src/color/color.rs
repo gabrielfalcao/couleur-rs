@@ -27,6 +27,7 @@ use crate::{
     ToAnsiEscSuffix,
     Value,
     convert_ansi256_to_rgb_triple,
+    get_runtime_prefix,
     max_rgb,
     min_rgb,
 };
@@ -253,7 +254,7 @@ impl Color {
 
     /// Returns a string which renders the current color as an ANSI sequence in the given [`Layer`].
     pub fn to_ansi(&self, layer: Layer) -> String {
-        self.to_ansi_with_prefix(layer, None)
+        self.to_ansi_with_prefix(layer, None).replace("[[", "[")
     }
 
     /// Returns a string which renders the current color as an ANSI sequence in the given [`Layer`] and [`Prefix`].
@@ -265,7 +266,7 @@ impl Color {
         parts.push(layer.code().to_string());
         parts.push("2".to_string());
         parts.push(format!("{color}m"));
-        format!("{prefix}[{code}", prefix = prefix.unwrap_or_default(), code = parts.join(";"))
+        format!("{prefix}[{code}", prefix = prefix.unwrap_or_else(||get_runtime_prefix()), code = parts.join(";"))
     }
 
     pub fn contrast(&self, contrast: Contrast) -> Color {
