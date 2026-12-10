@@ -45,7 +45,7 @@ impl Layer {
 
 impl Display for Layer {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "{}", self.variant_name_snake())
+        write!(f, "1;{};2", self.code())
     }
 }
 impl ToAnsiEscSuffix for Layer {
