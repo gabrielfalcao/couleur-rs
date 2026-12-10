@@ -25,7 +25,7 @@ impl ToAnsiEscSuffix for Contrast {
 
 impl Display for Contrast {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "{}", self.variant_name_snake())
+        write!(f, "")
     }
 }
 
