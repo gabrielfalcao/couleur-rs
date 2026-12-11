@@ -4,9 +4,9 @@ parse, print, manipulate and apply contrast to RGB colors
 
 ## Naming
 
-The name *"couleur"* means *"color"* in french and is the [name of the
-python library I wrote several years
-ago(https://pypi.org/project/couleur/), same purpose but less powerful
+The name *"couleur"* means *"color"* in french and is the
+[name of the python library I wrote several years ago](https://pypi.org/project/couleur/),
+same purpose but less powerful
 in terms of features in comparison with this rust crate.
 
 The crate name `couleur` has already been taking, hence the `-rs`
