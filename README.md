@@ -21,7 +21,18 @@ make that package a binding to the rust crate via
 [pyo3](https://crates.io/crates/pyo3).
 
 
-## Basic Example Usage of this crate
+## Usage
+
+### command-line
+
+```shell
+couleur "{bg:#C32454}Hello{fg:#547E64} World{reset}"
+couleur "{contrast@harmonic}{color:#239063}Hello{contrast@web}{color:#239063} World"
+couleur "{color:#FB6B1D}Hello{contrast@web}{color:#FB6B1D} World"
+couleur "{color:#E83B3B}Hello{contrast@web}{bg:#E83B3B} World"
+```
+
+### Basic Example Usage of this crate
 
 ```rust
 let dark_pink = "#C32454".parse::<RGBColor>()?;
