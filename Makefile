@@ -5,7 +5,7 @@ TEST_ROOT		:= $(PROJECT_ROOT)/tests
 # export RUSTFLAGS	:= "-Awarnings"
 
 
-all: cls  test-all build-docs run-couleur
+all: cls  test run-couleur
 # all: cls run-couleur test
 
 
@@ -18,22 +18,9 @@ contrast: cls
 run: cls run-couleur
 
 run-couleur: cls
-	cargo run -q --all-features --bin couleur -- "{contrasted_color:#239063:web%contrast:harmonic}Hello{color:#239063%contrast:web} World"
-	cargo run -q --all-features --bin couleur -- "{color:#FB6B1D}Hello{color:#FB6B1D%contrast:web} World"
-	cargo run -q --all-features --bin couleur -- --escape "{color:#E83B3B}Hello{color:#E83B3B@layer:bg%contrast:web} World"
-
-run-contrast: cls
-	@printf "testing background\n\n"
-	cargo run -q --all-features -q -- --bg FFCC00  --fg CCCCCC --detect test background
-	cargo run -q --all-features -q -- --contrast web  --fg CCCCCC --detect test background
-	cargo run -q --all-features -q -- --contrast web --bg FFCC00 --detect test background
-	cargo run -q --all-features -q -- --contrast web --fg CCCCCC --detect test background
-
-	@printf "\ntesting foreground\n\n"
-	cargo run -q --all-features -q -- --fg FFCC00  --bg 333333 --detect test foreground
-	cargo run -q --all-features -q -- --contrast web  --bg 333333 --detect test foreground
-	cargo run -q --all-features -q -- --contrast web --fg FFCC00  --bg 333333 --detect test foreground
-	cargo run -q --all-features -q -- --contrast web --bg 333333 --detect test foreground
+	@cargo run -q --all-features --bin couleur -- "{contrast@harmonic}{color:#239063}Hello{contrast@web}{color:#239063} World"
+	@cargo run -q --all-features --bin couleur -- "{color:#FB6B1D}Hello{contrast@web}{color:#FB6B1D} World"
+	@cargo run -q --all-features --bin couleur -- "{color:#E83B3B}Hello{contrast@web}{bg:#E83B3B} World"
 
 test-all: cls test nextest
 
