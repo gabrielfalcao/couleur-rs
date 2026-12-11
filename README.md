@@ -27,18 +27,17 @@ make that package a binding to the rust crate via
 
 ```shell
 couleur "{bg:#C32454}Hello{fg:#547E64} World{reset}"
-couleur "{contrast@harmonic}{color:#239063}Hello{contrast@web}{color:#239063} World"
-couleur "{color:#FB6B1D}Hello{contrast@web}{color:#FB6B1D} World"
-couleur "{color:#E83B3B}Hello{contrast@web}{bg:#E83B3B} World"
+couleur "{color:#FB6B1D}Hello{contrast@harmonic}{color:#FB6B1D} World"
+couleur "{color:#E83B3B}Hello{contrast@read}{bg:#E83B3B} World{reset}"
 ```
 
 ### Basic Example Usage of this crate
 
 ```rust
-let dark_pink = "#C32454".parse::<RGBColor>()?;
-let darkest_pink = "#831C5D".parse::<RGBColor>()?;
-let light_pink = "#FCA790".parse::<RGBColor>()?;
-let lightest_pink = "#FDCBB0".parse::<RGBColor>()?;
+let dark_pink = "#C32454".parse::<Color>()?;
+let darkest_pink = "#831C5D".parse::<Color>()?;
+let light_pink = "#FCA790".parse::<Color>()?;
+let lightest_pink = "#FDCBB0".parse::<Color>()?;
 assert_eq!(
     dark_pink.to_triple(),
     (
