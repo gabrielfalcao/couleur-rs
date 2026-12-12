@@ -165,6 +165,15 @@ impl Color {
         [self.red_value(), self.green_value(), self.blue_value()]
     }
 
+    /// Returns the a sized array of values of the 3 bands - red, green blue - for this color.
+    pub fn to_u8_triple(&self) -> (u8, u8, u8) {
+        (
+            self.red_value().to_u8().unwrap(),
+            self.green_value().to_u8().unwrap(),
+            self.blue_value().to_u8().unwrap(),
+        )
+    }
+
     /// Returns a string with the hex RGB representation of this color
     pub fn to_hex_string(&self) -> String {
         let [red, green, blue] = self.to_triple();
@@ -266,7 +275,11 @@ impl Color {
         parts.push(layer.code().to_string());
         parts.push("2".to_string());
         parts.push(format!("{color}m"));
-        format!("{prefix}[{code}", prefix = prefix.unwrap_or_else(||get_runtime_prefix()), code = parts.join(";"))
+        format!(
+            "{prefix}[{code}",
+            prefix = prefix.unwrap_or_else(|| get_runtime_prefix()),
+            code = parts.join(";")
+        )
     }
 
     pub fn contrast(&self, contrast: Contrast) -> Color {

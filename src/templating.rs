@@ -6,13 +6,13 @@ use winnow::{
     Result,
     ascii::{alphanumeric0, hex_digit1},
     combinator::{alt, cut_err, delimited, opt, preceded, repeat, terminated},
-    error::{ContextError, ParserError, StrContext, StrContextValue},
+    error::{AddContext, ContextError, ErrMode, ParserError, StrContext, StrContextValue},
     prelude::*,
     stream::{AsChar, Stream},
     token::{any, one_of, rest, take, take_till, take_until},
 };
 
-use crate::{Color, Contrast, Error, Layer, Prefix, ToAnsiEscSuffix, Terminal};
+use crate::{Color, Contrast, Error, Layer, Prefix, Terminal, ToAnsiEscSuffix};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Element<'i> {
     Reset,
@@ -45,19 +45,20 @@ fn reset<'i>(input: &mut &'i str) -> ModalResult<&'i str> {
 }
 
 fn term_fg_color<'i>(input: &mut &'i str) -> ModalResult<Color> {
-    let result = delimited('{', preceded("fg:", "term_fg"), '}').parse_next(input)?;
+    let result = delimited('{', preceded("color:", "term_fg"), '}').parse_next(input)?;
     if result == "term_fg" {
-        Ok(Terminal::foreground_color()?)
+        Ok(Terminal::foreground_color().map_err(|e| ParserError::from_input(input))?)
     } else {
-        Err(Error::TemplateParseError(format!("invalid color spec: {result}")))
+        Err(ParserError::from_input(input))
     }
 }
-fn term_bg_color<'i>(input: &mut &'i str) -> ModalResult<Colorr> {
-    let result = delimited('{', preceded("bg:", "term_bg"), '}').parse_next(input)?;
+
+fn term_bg_color<'i>(input: &mut &'i str) -> ModalResult<Color> {
+    let result = delimited('{', preceded("color:", "term_bg"), '}').parse_next(input)?;
     if result == "term_bg" {
-        Ok(Terminal::background_color()?)
+        Ok(Terminal::foreground_color().map_err(|e| ParserError::from_input(input))?)
     } else {
-        Err(Error::TemplateParseError(format!("invalid color spec: {result}")))
+        Err(ParserError::from_input(input))
     }
 }
 
@@ -91,8 +92,8 @@ fn element<'i>(input: &mut &'i str) -> ModalResult<Element<'i>> {
         fg_color.map(Element::Color),
         contrast.map(Element::Contrast),
         bg_color.map(Element::BackgroundColor),
-        term_fg_color.map(Element::Color),
-        term_bg_color.map(Element::BackgroundColor),
+        term_fg_color.value(Element::Color(Terminal::foreground_color().unwrap().to_u8_triple())),
+        term_bg_color.value(Element::Color(Terminal::foreground_color().unwrap().to_u8_triple())),
         tag.map(Element::Tag),
         text.map(Element::Text),
     ))
