@@ -45,20 +45,20 @@ fn reset<'i>(input: &mut &'i str) -> ModalResult<&'i str> {
 }
 
 fn term_fg_color<'i>(input: &mut &'i str) -> ModalResult<Color> {
-    let result = delimited('{', preceded("color:", "term_fg"), '}').parse_next(input)?;
-    if result == "term_fg" {
-        Ok(Terminal::foreground_color().map_err(|e| ParserError::from_input(input))?)
-    } else {
-        Err(ParserError::from_input(input))
+    let result = delimited('{', preceded("fg:", alt(("term_fg", "term_bg"))), '}').parse_next(input)?;
+    match result {
+        "term_fg" => Ok(Terminal::foreground_color().map_err(|e| ParserError::from_input(input))?),
+        "term_bg" => Ok(Terminal::background_color().map_err(|e| ParserError::from_input(input))?),
+        other => Err(ParserError::from_input(input)),
     }
 }
 
 fn term_bg_color<'i>(input: &mut &'i str) -> ModalResult<Color> {
-    let result = delimited('{', preceded("color:", "term_bg"), '}').parse_next(input)?;
-    if result == "term_bg" {
-        Ok(Terminal::foreground_color().map_err(|e| ParserError::from_input(input))?)
-    } else {
-        Err(ParserError::from_input(input))
+    let result = delimited('{', preceded("bg:", alt(("term_fg", "term_bg"))), '}').parse_next(input)?;
+    match result {
+        "term_fg" => Ok(Terminal::foreground_color().map_err(|e| ParserError::from_input(input))?),
+        "term_bg" => Ok(Terminal::background_color().map_err(|e| ParserError::from_input(input))?),
+        other => Err(ParserError::from_input(input)),
     }
 }
 

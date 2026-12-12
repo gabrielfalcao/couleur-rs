@@ -160,12 +160,11 @@ impl Color {
         self.blue_value().value()
     }
 
-    /// Returns the a sized array of values of the 3 bands - red, green blue - for this color.
+    /// Returns a sized array of values of the 3 bands - red, green blue - for this color.
     pub fn to_triple(&self) -> [Value; 3] {
         [self.red_value(), self.green_value(), self.blue_value()]
     }
-
-    /// Returns the a sized array of values of the 3 bands - red, green blue - for this color.
+    /// Returns a tuple with RGB values
     pub fn to_u8_triple(&self) -> (u8, u8, u8) {
         (
             self.red_value().to_u8().unwrap(),
