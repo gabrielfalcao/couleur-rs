@@ -12,7 +12,7 @@ use winnow::{
     token::{any, one_of, rest, take, take_till, take_until},
 };
 
-use crate::{Color, Contrast, Error, Layer, Prefix, ToAnsiEscSuffix};
+use crate::{Color, Contrast, Error, Layer, Prefix, ToAnsiEscSuffix, Terminal};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Element<'i> {
     Reset,
@@ -43,6 +43,24 @@ fn bg_color<'i>(input: &mut &'i str) -> ModalResult<(u8, u8, u8)> {
 fn reset<'i>(input: &mut &'i str) -> ModalResult<&'i str> {
     delimited('{', "reset", '}').parse_next(input)
 }
+
+fn term_fg_color<'i>(input: &mut &'i str) -> ModalResult<Color> {
+    let result = delimited('{', preceded("fg:", "term_fg"), '}').parse_next(input)?;
+    if result == "term_fg" {
+        Ok(Terminal::foreground_color()?)
+    } else {
+        Err(Error::TemplateParseError(format!("invalid color spec: {result}")))
+    }
+}
+fn term_bg_color<'i>(input: &mut &'i str) -> ModalResult<Colorr> {
+    let result = delimited('{', preceded("bg:", "term_bg"), '}').parse_next(input)?;
+    if result == "term_bg" {
+        Ok(Terminal::background_color()?)
+    } else {
+        Err(Error::TemplateParseError(format!("invalid color spec: {result}")))
+    }
+}
+
 /// Parses a `{tag}` block with no nested subtags.
 fn tag<'i>(input: &mut &'i str) -> ModalResult<&'i str> {
     delimited('{', take_till(1.., |c: char| c == '{' || c == '}'), '}').parse_next(input)
@@ -73,6 +91,8 @@ fn element<'i>(input: &mut &'i str) -> ModalResult<Element<'i>> {
         fg_color.map(Element::Color),
         contrast.map(Element::Contrast),
         bg_color.map(Element::BackgroundColor),
+        term_fg_color.map(Element::Color),
+        term_bg_color.map(Element::BackgroundColor),
         tag.map(Element::Tag),
         text.map(Element::Text),
     ))
