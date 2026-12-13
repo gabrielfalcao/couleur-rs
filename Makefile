@@ -18,9 +18,11 @@ contrast: cls
 run: cls run-couleur
 
 run-couleur: cls
-	@cargo run -q --all-features --bin couleur -- "{contrast@harmonic}{color:#239063}Hello{contrast@web}{color:#239063} World"
+	@cargo run -q --all-features --bin couleur -- "{color:#239063}Hello{contrast@harmonic}{color:#239063} World"
 	@cargo run -q --all-features --bin couleur -- "{color:#FB6B1D}Hello{contrast@web}{color:#FB6B1D} World"
-	@cargo run -q --all-features --bin couleur -- "{color:#E83B3B}Hello{contrast@web}{bg:#E83B3B} World"
+	@cargo run -q --all-features --bin couleur -- "{color:#E83B3B}Hello {contrast@web}{bg:#E83B3B}World"
+	@cargo run -q --all-features --bin couleur -- "{color:#E83B3B}Hello {contrast@high_bit}{bg:#E83B3B}World"
+	@cargo run -q --all-features --bin couleur -- "{color:#E83B3B}Hello {contrast@read}{bg:#E83B3B}World"
 
 test-all: cls test nextest
 
