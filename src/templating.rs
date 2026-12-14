@@ -82,7 +82,7 @@ fn element<'i>(input: &mut &'i str) -> ModalResult<Element<'i>> {
     .parse_next(input)
 }
 
-fn parse_elements<'i>(input: &mut &'i str) -> ModalResult<Vec<Element<'i>>> {
+pub fn parse_elements<'i>(input: &mut &'i str) -> ModalResult<Vec<Element<'i>>> {
     repeat(0.., element).parse_next(input)
 }
 /// Renders a string based on a very simple template language.
@@ -90,14 +90,19 @@ fn parse_elements<'i>(input: &mut &'i str) -> ModalResult<Vec<Element<'i>>> {
 /// Examples
 ///
 /// ```
-/// render("{color:#239063}Hello{contrast@harmonic}{color:#239063} World", None);
-/// render("{color:#FB6B1D}Hello{contrast@web}{color:#FB6B1D} World", None);
-/// render("{color:#E83B3B}Hello {contrast@web}{bg:#E83B3B}World", None);
-/// render("{color:#E83B3B}Hello {contrast@high_bit}{bg:#E83B3B}World", None);
-/// render("{color:#E83B3B}Hello {contrast@read}{bg:#E83B3B}World", None);
+/// render_with_prefix(
+///     "{color:#239063}Hello{contrast@harmonic}{color:#239063} World",
+///     None,
+/// );
+/// render_with_prefix("{color:#FB6B1D}Hello{contrast@web}{color:#FB6B1D} World", None);
+/// render_with_prefix("{color:#E83B3B}Hello {contrast@web}{bg:#E83B3B}World", None);
+/// render_with_prefix(
+///     "{color:#E83B3B}Hello {contrast@high_bit}{bg:#E83B3B}World",
+///     None,
+/// );
+/// render_with_prefix("{color:#E83B3B}Hello {contrast@read}{bg:#E83B3B}World", None);
 /// ```
-
-pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<String> {
+pub fn render_with_prefix<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<String> {
     let prefix = prefix.unwrap_or_default();
     let mut parts = Vec::<String>::new();
     let mut orig = text.to_string();
@@ -148,4 +153,20 @@ pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<Stri
         index += 1;
     }
     Ok(parts.join(""))
+}
+
+/// Like [`render_with_prefix`] but uses globally defined prefix instead.
+///
+/// Examples
+///
+/// ```
+/// render("{color:#F04F78}Hello{contrast@harmonic}{color:#F04F78} World", None);
+/// render("{color:#C32454}Hello{contrast@web}{color:#C32454} World", None);
+/// render("{color:#4D9BE6}Hello {contrast@web}{bg:#4D9BE6}World", None);
+/// render("{color:#4D9BE6}Hello {contrast@high_bit}{bg:#4D9BE6}World", None);
+/// render("{color:#4D9BE6}Hello {contrast@read}{bg:#4D9BE6}World", None);
+/// ```
+pub fn render<T: Display>(text: T) -> crate::Result<String> {
+    let text = text.to_string();
+    Ok(render_with_prefix(text, Some(crate::get_runtime_prefix()))?)
 }

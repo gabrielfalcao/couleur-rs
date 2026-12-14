@@ -8,7 +8,7 @@ use couleur_rs::{
     RenderingOptions,
     Reset,
     Result,
-    render,
+    render_with_prefix,
     dispatch::ParserDispatcher,
 };
 // use winnow::{Parser as _};
@@ -35,7 +35,7 @@ impl Cli {
         self.text.join(" ")
     }
     pub fn rendered(&self) -> Result<String> {
-        let result = render(&self.text(), None)?;
+        let result = render_with_prefix(&self.text(), Some(self.opts.prefix))?;
 
         Ok(result)
     }
