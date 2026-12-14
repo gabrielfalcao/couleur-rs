@@ -13,6 +13,31 @@
 //! let light_pink = "#FCA790".parse::<Color>()?;
 //! let lightest_pink = "#FDCBB0".parse::<Color>()?;
 //! ```
+//!
+//! ## Integration with other, similar crates
+//!
+//! `couleur-rs` integrates with the following crates (via features):
+//!
+//! - [anstyle](https://crates.io/crates/anstyle)
+//! - [console](https://crates.io/crates/console)
+//! - [yansi](https://crates.io/crates/yansi)
+//! - [colored](https://crates.io/crates/colored)
+//!
+//! The integrations allow [`couleur_rs::Color`] to be converted
+//! `From<>` and `Into<>` each of those crates' color struct.
+//!
+//!
+//! ## So why use `couleur-rs` ?
+//!
+//! There are several other crates doing the same thing, so why choose `couleur-rs`?
+//!
+//! 1. `couleur-rs` provides four algorithms to apply [`Contrast`] to a [`Color`]
+//! 2. `couleur-rs` provides a template language and an executable
+//!    binary that can be used by command-line tools to colorize their
+//!    output.
+//! 3. `couleur-rs` integrates with the crates above, so one could, for example, use `yansi` but then convert `yansi::Color` into `couleur_rs::Color` momentarily in order to apply a contrast algorithm.
+
+
 use std::sync::LazyLock;
 
 use lazy_mut::LazyMut;
@@ -87,14 +112,17 @@ pub use color::{
 pub static TERMINAL: LazyLock<TerminalInfo> = LazyLock::new(|| Terminal::info());
 pub static PREFIX: LazyMut<PrefixContainer> = LazyMut::new(|| PrefixContainer::default());
 
+/// Returns the current global [`Prefix`]
+pub fn get_runtime_prefix() -> Prefix {
+    crate::PREFIX.get_mut().get()
+}
+
+/// Sets the current global [`Prefix`]
 pub fn set_runtime_prefix<T: Into<Prefix>>(prefix: T) {
     let mut current = PREFIX.get_mut();
     current.set(prefix.into());
 }
 
-pub fn get_runtime_prefix() -> Prefix {
-    crate::PREFIX.get_mut().get()
-}
 
 #[doc(hidden)] pub mod value;
 #[doc(inline)] pub use value::Value;

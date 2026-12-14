@@ -16,6 +16,9 @@ use winnow::{
 };
 
 use crate::{Color, Contrast, Error, Layer, Prefix, ToAnsiEscSuffix};
+
+
+/// Abstraction produced by [`parse_elements`] and later used for rendering colorful text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Element<'i> {
     Reset,
@@ -82,6 +85,8 @@ fn element<'i>(input: &mut &'i str) -> ModalResult<Element<'i>> {
     .parse_next(input)
 }
 
+/// Core function that parses a string into a list of [`Element`]
+/// nodes which are later used for rendering a colorful string.
 pub fn parse_elements<'i>(input: &mut &'i str) -> ModalResult<Vec<Element<'i>>> {
     repeat(0.., element).parse_next(input)
 }
