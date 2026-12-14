@@ -153,5 +153,8 @@ lto = true
 panic = "abort"
 codegen-units = 1
 
+[build-dependencies]
+build-alert = "0.1.8"
+
 
 # https://github.com/johnthagen/min-sized-rust?tab=readme-ov-file#remove-fmtdebug

@@ -1,44 +1,59 @@
 use crate::U8Triple;
 
-pub fn convert_ansi256_to_rgb_triple(ansi: u8) -> U8Triple {
-    match ansi {
-        0 => (0u8, 0u8, 0u8),
-        1 => (205u8, 0u8, 0u8),
-        2 => (0u8, 205u8, 0u8),
-        3 => (205u8, 205u8, 0u8),
-        4 => (0u8, 0u8, 205u8),
-        5 => (205u8, 0u8, 205u8),
-        6 => (0u8, 205u8, 205u8),
-        7 => (229u8, 229u8, 229u8),
-        8 => (127u8, 127u8, 127u8),
-        9 => (255u8, 0u8, 0u8),
-        10 => (0u8, 255u8, 0u8),
-        11 => (255u8, 255u8, 0u8),
-        12 => (0u8, 0u8, 255u8),
-        13 => (255u8, 0u8, 255u8),
-        14 => (0u8, 255u8, 255u8),
-        15 => (255u8, 255u8, 255u8),
+/// Converts an ANSI 256-color index (`0..=255`) into an `(r, g, b)` RGB triple.
+pub fn convert_ansi256_to_rgb_triple(code: u8) -> (u8, u8, u8) {
+    // Standard xterm 16-color reference palette (0..=15)
+    const SYSTEM_16: [(u8, u8, u8); 16] = [
+        (0, 0, 0),       // 0: Black
+        (128, 0, 0),     // 1: Red
+        (0, 128, 0),     // 2: Green
+        (128, 128, 0),   // 3: Yellow
+        (0, 0, 128),     // 4: Blue
+        (128, 0, 128),   // 5: Magenta
+        (0, 128, 128),   // 6: Cyan
+        (192, 192, 192), // 7: White (light gray)
+        (128, 128, 128), // 8: Bright black (dark gray)
+        (255, 0, 0),     // 9: Bright red
+        (0, 255, 0),     // 10: Bright green
+        (255, 255, 0),   // 11: Bright yellow
+        (0, 0, 255),     // 12: Bright blue
+        (255, 0, 255),   // 13: Bright magenta
+        (0, 255, 255),   // 14: Bright cyan
+        (255, 255, 255), // 15: Bright white
+    ];
 
-        // 6x6x6 Color Cube (16-231)
+    const CUBE_LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
+
+    match code {
+        0..=15 => SYSTEM_16[code as usize],
         16..=231 => {
-            let code = ansi - 16u8;
-            let r = code / 36u8;
-            let g = (code / 6u8) % 6u8;
-            let b = code % 6u8;
-
-            // Map the 0-5 range into 0-255.
-            // 0 -> 0, 1 -> 51, 2 -> 102, 3 -> 153, 4 -> 204, 5 -> 255
-            let map = |val| if val == 0 { 0u8 } else { val * 40u8 + 15u8 };
-
-            (map(r), map(g), map(b))
+            let idx = code - 16;
+            let r = CUBE_LEVELS[(idx / 36) as usize];
+            let g = CUBE_LEVELS[((idx % 36) / 6) as usize];
+            let b = CUBE_LEVELS[(idx % 6) as usize];
+            (r, g, b)
         }
-
-        // Grayscale Ramp (232-255)
-        // 24 steps, starting slightly brighter than black (8) to slightly darker than white (238)
         232..=255 => {
-            let level = 8u8 + (ansi - 232u8) * 10u8;
+            let level = 8 + 10 * (code - 232);
             (level, level, level)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests_convert_ansi256_to_rgb_triple {
+    use super::*;
+
+    #[test]
+    fn test_convert_ansi256_to_rgb_triple() {
+        assert_eq!(convert_ansi256_to_rgb_triple(0), (0, 0, 0));
+        assert_eq!(convert_ansi256_to_rgb_triple(9), (255, 0, 0));
+        assert_eq!(convert_ansi256_to_rgb_triple(16), (0, 0, 0));
+        assert_eq!(convert_ansi256_to_rgb_triple(196), (255, 0, 0));
+        assert_eq!(convert_ansi256_to_rgb_triple(231), (255, 255, 255));
+        assert_eq!(convert_ansi256_to_rgb_triple(232), (8, 8, 8));
+        assert_eq!(convert_ansi256_to_rgb_triple(244), (128, 128, 128));
+        assert_eq!(convert_ansi256_to_rgb_triple(255), (238, 238, 238));
     }
 }
 
@@ -94,7 +109,7 @@ pub fn rgb_to_ansi256(r: u8, g: u8, b: u8) -> u8 {
 }
 
 #[cfg(test)]
-mod tests {
+mod tests_rgb_to_ansi {
     use super::*;
 
     #[test]
