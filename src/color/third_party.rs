@@ -1,4 +1,4 @@
-use crate::{Color, convert_ansi256_to_rgb_triple, TERMINAL};
+use crate::{Color, TERMINAL, convert_ansi256_to_rgb_triple};
 
 #[cfg(feature = "anstyle")]
 impl Into<anstyle::RgbColor> for Color {
@@ -78,6 +78,35 @@ impl From<yansi::Color> for Color {
             yansi::Color::BrightCyan => Color::new(0u8, 255u8, 255u8).unwrap(),
             yansi::Color::BrightWhite => Color::new(255u8, 255u8, 255u8).unwrap(),
             yansi::Color::Primary => TERMINAL.foreground,
+        }
+    }
+}
+
+#[cfg(feature = "colored")]
+impl From<colored::Color> for Color {
+    fn from(a: colored::Color) -> Color {
+        match a {
+            colored::Color::TrueColor { r, g, b } => Color::new(r, g, b).expect("RGB True Color"),
+            colored::Color::AnsiColor(value) => {
+                let (r, g, b) = convert_ansi256_to_rgb_triple(value);
+                Color::new(r, g, b).expect("true color")
+            }
+            colored::Color::Black => Color::new(0u8, 0u8, 0u8).unwrap(),
+            colored::Color::Red => Color::new(128u8, 0u8, 0u8).unwrap(),
+            colored::Color::Green => Color::new(0u8, 128u8, 0u8).unwrap(),
+            colored::Color::Yellow => Color::new(128u8, 128u8, 0u8).unwrap(),
+            colored::Color::Blue => Color::new(0u8, 0u8, 128u8).unwrap(),
+            colored::Color::Magenta => Color::new(128u8, 0u8, 128u8).unwrap(),
+            colored::Color::Cyan => Color::new(0u8, 128u8, 128u8).unwrap(),
+            colored::Color::White => Color::new(192u8, 192u8, 192u8).unwrap(),
+            colored::Color::BrightBlack => Color::new(128u8, 128u8, 128u8).unwrap(),
+            colored::Color::BrightRed => Color::new(255u8, 0u8, 0u8).unwrap(),
+            colored::Color::BrightGreen => Color::new(0u8, 255u8, 0u8).unwrap(),
+            colored::Color::BrightYellow => Color::new(255u8, 255u8, 0u8).unwrap(),
+            colored::Color::BrightBlue => Color::new(0u8, 0u8, 255u8).unwrap(),
+            colored::Color::BrightMagenta => Color::new(255u8, 0u8, 255u8).unwrap(),
+            colored::Color::BrightCyan => Color::new(0u8, 255u8, 255u8).unwrap(),
+            colored::Color::BrightWhite => Color::new(255u8, 255u8, 255u8).unwrap(),
         }
     }
 }
