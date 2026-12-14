@@ -1,15 +1,18 @@
 #![allow(unused)]
 use clap::Parser;
 use couleur_rs::{
+    AnsiRenderable,
     BLACK,
     Color,
     Error,
     Exit,
     Layer,
+    Reset,
     Result,
     TERMINAL,
     WHITE,
     dispatch::ParserDispatcher,
+    render,
 };
 use iocore::Path;
 
@@ -40,8 +43,12 @@ impl ParserDispatcher<Error> for Cli {
                 }
                 .to_ansi(Layer::FG);
 
-                let [_r, _g, _b] = color.to_triple();
-                println!("{fg_contrast}{fg}{color}\x1b[0m{bg_contrast}{bg}{color}\x1b[0m");
+                let reset = Reset::default().render();
+                let [r, g, b] = color.to_triple();
+                let result = format!(
+                    "{fg_contrast}{fg}{color}\x1b[0m{bg_contrast}{bg}{color}{reset}\x1b[0m{fg}{r: >3}, {g: >3}, {b: >3}\x1b[0m"
+                );
+                println!("{result}");
             }
         }
 

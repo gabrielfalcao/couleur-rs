@@ -28,6 +28,6 @@ impl AnsiRenderable for Reset {
 
 impl Display for Reset {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "{}", self.to_ansi_esc_suffix())
+        write!(f, "\x1b{}", self.to_ansi_esc_suffix())
     }
 }
