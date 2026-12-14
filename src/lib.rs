@@ -46,10 +46,6 @@ pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, ParseEr
 #[doc(hidden)] pub mod terminal;
 #[doc(inline)] pub use terminal::{Terminal, TerminalInfo, TerminalInfoError};
 
-// #[cfg(any(feature = "tracing", feature = "logging"))]
-#[doc(hidden)] pub mod testing;
-#[doc(hidden)] pub use testing::global_setup;
-
 #[doc(hidden)] pub mod traits;
 #[doc(inline)] pub use traits::{AnsiRenderable, ToAnsi, ToAnsiEscSuffix};
 
@@ -65,7 +61,11 @@ pub use dispatch::{ArgsDispatcher, ParserDispatcher, SubcommandDispatcher};
 
 #[doc(hidden)] pub mod logging;
 #[doc(inline)]
-pub use logging::{get_log_path, local_data_dir, setup_logging, setup_tracing};
+pub use logging::{get_log_path, local_data_dir, setup_logging};
+
+#[doc(inline)]
+#[cfg(any(feature = "tracing"))]
+pub use logging::{setup_tracing};
 
 #[doc(hidden)] pub mod float;
 #[doc(inline)]
