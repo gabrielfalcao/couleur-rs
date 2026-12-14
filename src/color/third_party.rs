@@ -1,4 +1,4 @@
-use crate::{Color, convert_ansi256_to_rgb_triple};
+use crate::{Color, convert_ansi256_to_rgb_triple, TERMINAL};
 
 #[cfg(feature = "anstyle")]
 impl Into<anstyle::RgbColor> for Color {
@@ -40,6 +40,44 @@ impl From<console::Color> for Color {
             console::Color::Magenta => Color::new(128u8, 0u8, 128u8).unwrap(),
             console::Color::Cyan => Color::new(0u8, 128u8, 128u8).unwrap(),
             console::Color::White => Color::new(192u8, 192u8, 192u8).unwrap(),
+        }
+    }
+}
+
+#[cfg(feature = "yansi")]
+impl Into<yansi::Color> for Color {
+    fn into(self) -> yansi::Color {
+        let [red, green, blue] = self.to_triple();
+        yansi::Color::Rgb(red.into_u8(), green.into_u8(), blue.into_u8())
+    }
+}
+
+#[cfg(feature = "yansi")]
+impl From<yansi::Color> for Color {
+    fn from(a: yansi::Color) -> Color {
+        match a {
+            yansi::Color::Rgb(r, g, b) => Color::new(r, g, b).expect("RGB True Color"),
+            yansi::Color::Fixed(value) => {
+                let (r, g, b) = convert_ansi256_to_rgb_triple(value);
+                Color::new(r, g, b).expect("true color")
+            }
+            yansi::Color::Black => Color::new(0u8, 0u8, 0u8).unwrap(),
+            yansi::Color::Red => Color::new(128u8, 0u8, 0u8).unwrap(),
+            yansi::Color::Green => Color::new(0u8, 128u8, 0u8).unwrap(),
+            yansi::Color::Yellow => Color::new(128u8, 128u8, 0u8).unwrap(),
+            yansi::Color::Blue => Color::new(0u8, 0u8, 128u8).unwrap(),
+            yansi::Color::Magenta => Color::new(128u8, 0u8, 128u8).unwrap(),
+            yansi::Color::Cyan => Color::new(0u8, 128u8, 128u8).unwrap(),
+            yansi::Color::White => Color::new(192u8, 192u8, 192u8).unwrap(),
+            yansi::Color::BrightBlack => Color::new(128u8, 128u8, 128u8).unwrap(),
+            yansi::Color::BrightRed => Color::new(255u8, 0u8, 0u8).unwrap(),
+            yansi::Color::BrightGreen => Color::new(0u8, 255u8, 0u8).unwrap(),
+            yansi::Color::BrightYellow => Color::new(255u8, 255u8, 0u8).unwrap(),
+            yansi::Color::BrightBlue => Color::new(0u8, 0u8, 255u8).unwrap(),
+            yansi::Color::BrightMagenta => Color::new(255u8, 0u8, 255u8).unwrap(),
+            yansi::Color::BrightCyan => Color::new(0u8, 255u8, 255u8).unwrap(),
+            yansi::Color::BrightWhite => Color::new(255u8, 255u8, 255u8).unwrap(),
+            yansi::Color::Primary => TERMINAL.foreground,
         }
     }
 }
