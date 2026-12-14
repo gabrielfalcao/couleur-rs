@@ -1,6 +1,9 @@
 #![allow(unused)]
 use std::fmt::Display;
 
+/// This Templating module provides the method `render` which allows
+/// for rendering a colorful string which can then be used by, say,
+/// shell-scripts to colorize its output
 use winnow::{
     Parser,
     Result,
@@ -79,9 +82,20 @@ fn element<'i>(input: &mut &'i str) -> ModalResult<Element<'i>> {
     .parse_next(input)
 }
 
-pub fn parse_elements<'i>(input: &mut &'i str) -> ModalResult<Vec<Element<'i>>> {
+fn parse_elements<'i>(input: &mut &'i str) -> ModalResult<Vec<Element<'i>>> {
     repeat(0.., element).parse_next(input)
 }
+/// Renders a string based on a very simple template language.
+///
+/// Examples
+///
+/// ```
+/// render("{color:#239063}Hello{contrast@harmonic}{color:#239063} World", None);
+/// render("{color:#FB6B1D}Hello{contrast@web}{color:#FB6B1D} World", None);
+/// render("{color:#E83B3B}Hello {contrast@web}{bg:#E83B3B}World", None);
+/// render("{color:#E83B3B}Hello {contrast@high_bit}{bg:#E83B3B}World", None);
+/// render("{color:#E83B3B}Hello {contrast@read}{bg:#E83B3B}World", None);
+/// ```
 
 pub fn render<T: Display>(text: T, prefix: Option<Prefix>) -> crate::Result<String> {
     let prefix = prefix.unwrap_or_default();

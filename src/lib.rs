@@ -23,7 +23,6 @@ pub use util::{
     serialize_static_str_to_string,
 };
 
-
 #[doc(hidden)] pub mod errors;
 #[doc(inline)]
 pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, ParseError, Result};
@@ -52,7 +51,7 @@ pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, ParseEr
 #[doc(hidden)] pub use testing::global_setup;
 
 #[doc(hidden)] pub mod traits;
-#[doc(inline)] pub use traits::{AnsiRenderable, ToAnsiEscSuffix, ToAnsi};
+#[doc(inline)] pub use traits::{AnsiRenderable, ToAnsi, ToAnsiEscSuffix};
 
 #[doc(hidden)] pub mod renderable_color;
 #[doc(inline)] pub use renderable_color::RenderableColor;
@@ -103,4 +102,4 @@ pub fn get_runtime_prefix() -> Prefix {
 #[doc(inline)] pub use reset::Reset;
 
 #[doc(hidden)] pub mod templating;
-#[doc(inline)] pub use templating::{Element, parse_elements, render};
+#[doc(inline)] pub use templating::{Element, render};
