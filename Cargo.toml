@@ -25,8 +25,7 @@ default-run = "couleur"
 [lints.cargo]
 unused_dependencies = "allow"
 [features]
-# default = []
-default = ["logging"]
+default = []
 trace-test-debug = ["tracing", "logging"]
 tracing = [
     "dep:tracing",
@@ -38,7 +37,11 @@ logging = [
     "dep:fern",
     "dep:chrono",
 ]
-colors-transform = []
+anstyle = ["dep:anstyle"]
+console = ["dep:console"]
+yansi = ["dep:yansi"]
+colored = ["dep:colored"]
+
 [dependencies]
 # bon = "3.9.3"
 clap = { version = "4.6.10", features = ["derive", "env", "string", "unicode", "wrap_help"] }
@@ -59,6 +62,11 @@ tracing-subscriber = { version = "0.3.23", features = ["serde", "serde_json", "j
 tracing-appender = { version = "0.2.5", optional = true }
 lazy_mut = "0.2.1"
 serde_yaml = "0.9.34"
+# comfy-table = "8.0.1"
+anstyle = { version = "1.0.15", optional = true }
+console = { version = "0.16.8", optional = true }
+yansi = { version = "1.0.1", optional = true }
+colored = { version = "3.1.1", optional = true }
 
 
 
@@ -137,6 +145,7 @@ path = "./tests/test_rgb_value_ops.rs"
 
 
 [dev-dependencies]
+build-alert = "0.1.8"
 k9 = "0.12.0"
 pretty_assertions = "1.4.1"
 
@@ -146,6 +155,9 @@ opt-level = "z"  # Optimize for size. https://doc.rust-lang.org/cargo/reference/
 lto = true
 panic = "abort"
 codegen-units = 1
+
+[build-dependencies]
+build-alert = "0.1.8"
 
 
 # https://github.com/johnthagen/min-sized-rust?tab=readme-ov-file#remove-fmtdebug

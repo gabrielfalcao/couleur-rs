@@ -65,19 +65,16 @@ pub use dispatch::{ArgsDispatcher, ParserDispatcher, SubcommandDispatcher};
 
 #[doc(hidden)] pub mod logging;
 #[doc(inline)]
-pub(crate) use logging::{get_log_path, local_data_dir, setup_logging};
-
-#[doc(inline)]
 #[cfg(any(feature = "tracing"))]
-pub(crate) use logging::{setup_tracing};
+pub(crate) use logging::setup_tracing;
+#[doc(inline)] pub(crate) use logging::{get_log_path, local_data_dir, setup_logging};
 
 #[doc(hidden)] pub mod float;
-#[doc(inline)]
-pub use float::{FloatMetadata};
+#[doc(inline)] pub use float::FloatMetadata;
 
 #[doc(hidden)] pub mod color;
 #[doc(inline)]
-pub(crate) use color::{
+pub use color::{
     BLACK,
     Color,
     RGBParseError,
@@ -106,4 +103,5 @@ pub fn get_runtime_prefix() -> Prefix {
 #[doc(inline)] pub use reset::Reset;
 
 #[doc(hidden)] pub mod templating;
-#[doc(inline)] pub use templating::{Element, render};
+#[doc(inline)]
+pub use templating::{Element, parse_elements, render, render_with_prefix};
