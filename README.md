@@ -30,6 +30,9 @@ couleur "{bg:#C32454}Hello{fg:#547E64} World{reset}"
 couleur "{color:#FB6B1D}Hello{contrast@harmonic}{color:#FB6B1D} World"
 couleur "{color:#E83B3B}Hello{contrast@read}{bg:#E83B3B} World{reset}"
 ```
+<img width="126" height="85" alt="cli-output-example" src="https://github.com/user-attachments/assets/f417769b-1aae-406b-ab12-a74501aed6b8" />
+
+
 
 ### Basic Example Usage of this crate
 
