@@ -29,7 +29,7 @@ get logged to `./couleur.log`
 use crate::{Error, Result};
 
 #[cfg(any(feature = "logging", feature = "tracing", feature = "trace-test-debug"))]
-pub fn setup_logging() -> Result<()> {
+pub(crate) fn setup_logging() -> Result<()> {
     fern::Dispatch::new()
         .format(|out, message, record| {
             out.finish(format_args!("[{}] {}: {}", record.level(), record.target(), message))
@@ -51,13 +51,13 @@ pub fn setup_logging() -> Result<()> {
     Ok(())
 }
 #[cfg(not(any(feature = "logging", feature = "tracing", feature = "trace-test-debug")))]
-pub fn setup_logging() -> Result<()> {
+pub(crate) fn setup_logging() -> Result<()> {
     setup_logger()?;
 
     Ok(())
 }
 
-pub fn local_data_dir() -> Path {
+pub(crate) fn local_data_dir() -> Path {
     Path::cwd()
     // dirs::data_local_dir()
     //     .map(|data_local_dir| Path::from(data_local_dir))
@@ -67,7 +67,7 @@ pub fn local_data_dir() -> Path {
 
 #[cfg(any(feature = "logging", feature = "tracing", feature = "trace-test-debug"))]
 #[cfg(not(feature = "trace-test-debug"))]
-pub fn get_log_path() -> Result<Path> {
+pub(crate) fn get_log_path() -> Result<Path> {
     let log_path =
         if let Ok(log_path) = env::var("COULEUR_LOG_PATH").map(|log_path| Path::new(log_path)) {
             log_path
@@ -94,17 +94,17 @@ pub fn get_log_path() -> Result<Path> {
 }
 #[cfg(any(feature = "logging", feature = "tracing", feature = "trace-test-debug"))]
 #[cfg(feature = "trace-test-debug")]
-pub fn get_log_path() -> Result<Path> {
+pub(crate) fn get_log_path() -> Result<Path> {
     Ok(Path::new(env!("CARGO_MANIFEST_DIR")).join("couleur.log"))
 }
 
 #[cfg(not(any(feature = "logging", feature = "tracing", feature = "trace-test-debug")))]
-pub fn get_log_path() -> Result<Path> {
+pub(crate) fn get_log_path() -> Result<Path> {
     Ok(Path::new(env!("CARGO_MANIFEST_DIR")).join("couleur.log"))
 }
 
 #[cfg(feature = "tracing")]
-pub fn setup_tracing() -> Result<()> {
+pub(crate) fn setup_tracing() -> Result<()> {
     let log_path = get_log_path()?;
     let file_appender = File::options().append(true).open(log_path)?;
 
@@ -120,6 +120,6 @@ pub fn setup_tracing() -> Result<()> {
     Ok(())
 }
 #[cfg(not(any(feature = "logging", feature = "tracing", feature = "trace-test-debug")))]
-pub fn setup_tracing() -> Result<()> {
+pub(crate) fn setup_tracing() -> Result<()> {
     Ok(())
 }

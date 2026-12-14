@@ -1,5 +1,9 @@
 #![allow(unused)]
-//! couleur-rs: parse, apply contrast algorithms to ANSI RGB colors and print text powered by a simple template language
+//! couleur-rs: parse, apply contrast algorithms to ANSI RGB colors
+//! and render printable text powered by a simple template language
+//! where you can set both background and foreground colors as well as
+//! apply one of four different contrast algorithms to ensure the
+//! rendered text is readable anywhere.
 //!
 //! ## Parsing Colors
 //!
@@ -61,11 +65,11 @@ pub use dispatch::{ArgsDispatcher, ParserDispatcher, SubcommandDispatcher};
 
 #[doc(hidden)] pub mod logging;
 #[doc(inline)]
-pub use logging::{get_log_path, local_data_dir, setup_logging};
+pub(crate) use logging::{get_log_path, local_data_dir, setup_logging};
 
 #[doc(inline)]
 #[cfg(any(feature = "tracing"))]
-pub use logging::{setup_tracing};
+pub(crate) use logging::{setup_tracing};
 
 #[doc(hidden)] pub mod float;
 #[doc(inline)]
@@ -73,7 +77,7 @@ pub use float::{FloatMetadata};
 
 #[doc(hidden)] pub mod color;
 #[doc(inline)]
-pub use color::{
+pub(crate) use color::{
     BLACK,
     Color,
     RGBParseError,
