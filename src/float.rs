@@ -68,7 +68,7 @@ impl std::fmt::Display for FloatMetadata<'_> {
 //         leading_zeros_fractional(float),
 //     )
 // }
-pub fn leading_zeros_fractional<T: Copy + Deref<Target = f64>>(float: T) -> usize {
+fn leading_zeros_fractional<T: Copy + Deref<Target = f64>>(float: T) -> usize {
     let s = float.to_string();
     if let Some(dot_idx) = s.find('.') {
         s[dot_idx + 1..].chars().take_while(|&c| c == '0').count()
@@ -76,7 +76,7 @@ pub fn leading_zeros_fractional<T: Copy + Deref<Target = f64>>(float: T) -> usiz
         0
     }
 }
-pub fn leading_zeros_exp<T: Copy + Deref<Target = f32>>(float: T) -> i32 {
+fn leading_zeros_exp<T: Copy + Deref<Target = f32>>(float: T) -> i32 {
     let float = *float;
     let float_fract_leading_zeroes = leading_zeros_fractional(&(float as f64));
     let _float_fract = float.fract().copysign(1.0_f32);

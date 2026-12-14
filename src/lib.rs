@@ -37,8 +37,8 @@ pub use errors::{ConversionToF32Error, ConversionToU8Error, Error, Exit, ParseEr
 #[doc(hidden)] pub mod wrap;
 #[doc(inline)] pub use wrap::Wrap;
 
-#[doc(hidden)] pub mod cmp;
-#[doc(inline)] pub use cmp::{max_rgb, min_rgb};
+#[doc(hidden)] pub(crate) mod cmp;
+#[doc(inline)] pub(crate) use cmp::{max_rgb, min_rgb};
 
 #[doc(hidden)] pub mod contrast;
 #[doc(inline)] pub use contrast::Contrast;
@@ -69,7 +69,7 @@ pub use logging::{setup_tracing};
 
 #[doc(hidden)] pub mod float;
 #[doc(inline)]
-pub use float::{FloatMetadata, leading_zeros_exp, leading_zeros_fractional};
+pub use float::{FloatMetadata};
 
 #[doc(hidden)] pub mod color;
 #[doc(inline)]
