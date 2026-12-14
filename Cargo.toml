@@ -90,13 +90,6 @@ doc = false
 test = true
 
 [[bin]]
-name = "debug"
-path = "src/bin/debug.rs"
-bench = false
-doc = false
-test = true
-
-[[bin]]
 name = "hex-to-bin"
 path = "src/bin/hex-to-bin.rs"
 bench = false
