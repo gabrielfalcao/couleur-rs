@@ -2,6 +2,7 @@
 use std::collections::HashMap;
 
 use clap::Parser;
+use cli_table::{Cell, Style, Table, format::Justify, print_stdout};
 use couleur_rs::{
     AnsiRenderable,
     BLACK,
@@ -47,6 +48,7 @@ impl Cli {
 
 impl ParserDispatcher<Error> for Cli {
     fn dispatch(&mut self) -> Result<()> {
+        let mut result = Vec::<Vec<String>>::new();
         let named_palettes = self.list_color_palettes();
         for (name, colors) in named_palettes.into_iter() {
             println!("{name}");
@@ -65,10 +67,32 @@ impl ParserDispatcher<Error> for Cli {
 
                 let reset = Reset::default().render();
                 let [r, g, b] = color.to_triple();
-                let result = format!(
-                    "{fg_contrast}{fg}{color}\x1b[0m{bg_contrast}{bg}{color}{reset}\x1b[0m{fg}     {r: >3}, {g: >3}, {b: >3}{reset}    {fg}\\x1b[1;38;2;{r:x};{g:x};{b:x}\x1b[0m{reset}{bg}    \\x1b[1;48;2;{r:x};{g:x};{b:x}\x1b[0m"
-                );
+                let hex_rgb_fg_contrasted = format!("{fg_contrast}{fg}{color}{reset}",);
+                let hex_rgb_bg_contrasted = format!("{bg_contrast}{bg}{color}{reset}",);
+                let rgb_values_decimal = format!("{bg_contrast}{bg}{r},{g},{b}{reset}",);
+                let ansi_fg_contrasted =
+                    format!("{fg_contrast}{fg}\\x1b[1;38;2;{r:x};{g:x};{b:x}{reset}",);
+                let ansi_bg_contrasted = format!("{bg}\\x1b[1;48;2;{r:x};{g:x};{b:x}{reset}");
+                result.push(vec![
+                    hex_rgb_fg_contrasted,
+                    hex_rgb_bg_contrasted,
+                    rgb_values_decimal,
+                    ansi_fg_contrasted,
+                    ansi_bg_contrasted,
+                ]);
             }
+            print_stdout(
+                result
+                    .table()
+                    .title(vec![
+                        "HEX FG".cell().bold(true),
+                        "HEX BG".cell().bold(true),
+                        "RGB Values".cell().bold(true),
+                        "ANSI FG".cell().bold(true),
+                        "ANSI BG".cell().bold(true),
+                    ])
+                    .bold(true),
+            );
         }
 
         Ok(())
