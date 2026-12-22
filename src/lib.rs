@@ -37,7 +37,6 @@
 //!    output.
 //! 3. `couleur-rs` integrates with the crates above, so one could, for example, use `yansi` but then convert `yansi::Color` into `couleur_rs::Color` momentarily in order to apply a contrast algorithm.
 
-
 use std::sync::LazyLock;
 
 use lazy_mut::LazyMut;
@@ -102,11 +101,13 @@ pub(crate) use logging::setup_tracing;
 pub use color::{
     BLACK,
     Color,
+    PALETTES,
     RGBParseError,
     RgbTriple,
     U8Triple,
     WHITE,
     convert_ansi256_to_rgb_triple,
+    rgb_to_ansi256,
 };
 
 pub static TERMINAL: LazyLock<TerminalInfo> = LazyLock::new(|| Terminal::info());
@@ -122,7 +123,6 @@ pub fn set_runtime_prefix<T: Into<Prefix>>(prefix: T) {
     let mut current = PREFIX.get_mut();
     current.set(prefix.into());
 }
-
 
 #[doc(hidden)] pub mod value;
 #[doc(inline)] pub use value::Value;

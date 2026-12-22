@@ -11,3 +11,6 @@
 
 #[doc(hidden)] pub mod ansi256;
 #[doc(inline)] pub use ansi256::{convert_ansi256_to_rgb_triple, rgb_to_ansi256};
+
+#[doc(hidden)] pub mod palettes;
+#[doc(inline)] pub use palettes::PALETTES;
