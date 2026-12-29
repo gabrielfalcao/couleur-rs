@@ -103,6 +103,12 @@ path = "src/bin/hex-to-bin.rs"
 bench = false
 doc = false
 test = true
+[[bin]]
+name = "palettes"
+path = "src/bin/palettes.rs"
+bench = false
+doc = false
+test = true
 
 [[bin]]
 name = "terminal-info"
