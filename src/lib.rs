@@ -31,11 +31,17 @@
 //!
 //! There are several other crates doing the same thing, so why choose `couleur-rs`?
 //!
-//! 1. `couleur-rs` provides four algorithms to apply [`Contrast`] to a [`Color`]
+//! 1. `couleur-rs` provides four algorithms to apply [`Contrast`] to
+//!    a [`Color`]
+//!
 //! 2. `couleur-rs` provides a template language and an executable
 //!    binary that can be used by command-line tools to colorize their
 //!    output.
-//! 3. `couleur-rs` integrates with the crates above, so one could, for example, use `yansi` but then convert `yansi::Color` into `couleur_rs::Color` momentarily in order to apply a contrast algorithm.
+//!
+//! 3. `couleur-rs` integrates with the crates above, so one could,
+//!    for example, use `yansi` but then convert `yansi::Color` into
+//!    `couleur_rs::Color` momentarily in order to apply a contrast
+//!    algorithm.
 
 use std::sync::LazyLock;
 

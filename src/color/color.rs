@@ -176,7 +176,7 @@ impl Color {
         Color(red, green, blue)
     }
 
-    /// Returns the luminance of the color based on the binary
+    /// Contrast algorithm. Returns the luminance of the color based on the binary
     /// luminance algorithm which reduces the color to either black or
     /// white based on human perception of color brightness.
     pub fn get_binary_luminance(&self) -> Value {
@@ -185,12 +185,12 @@ impl Color {
         Value::from_f32(luminance).expect("value between 0 and 255 inclusive")
     }
 
-    /// Returns either [`BLACK`] or [`WHITE`] as the contrasting color based on the [`binary luminance algorithm`](`crate::Color::get_binary_luminance`)
+    /// Contrast algorithm. Returns either [`BLACK`] or [`WHITE`] as the contrasting color based on the [`binary luminance algorithm`](`crate::Color::get_binary_luminance`)
     pub fn get_binary_contrast(&self) -> Color {
         if self.is_dark() { WHITE } else { BLACK }
     }
 
-    /// Returns the contrast of the current color based on the simple
+    /// Contrast algorithm. Returns the contrast of the current color based on the simple
     /// application of the MSB (Most significant bit) algorithm. This
     /// method is probably the less sophisticated among the other
     /// color contrast algorithms methods of [`Color`] but is here as
@@ -203,7 +203,7 @@ impl Color {
         )
     }
 
-    /// Returns a complementary color according to one of Adobe's
+    /// Contrast algorithm. Returns a complementary color according to one of Adobe's
     /// complementary color algorithm.
     pub fn get_adobe_complementary(&self) -> Color {
         let [r, g, b] = self.to_triple();
