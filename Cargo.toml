@@ -86,7 +86,7 @@ name = "couleur_rs"
 path = "src/lib.rs"
 
 bench = false
-doctest = false
+doctest = true
 test = true
 
 

@@ -95,6 +95,7 @@ pub fn parse_elements<'i>(input: &mut &'i str) -> ModalResult<Vec<Element<'i>>> 
 /// Examples
 ///
 /// ```
+/// use couleur_rs::render_with_prefix;
 /// render_with_prefix(
 ///     "{color:#239063}Hello{contrast@harmonic}{color:#239063} World",
 ///     None,
@@ -165,11 +166,12 @@ pub fn render_with_prefix<T: Display>(text: T, prefix: Option<Prefix>) -> crate:
 /// Examples
 ///
 /// ```
-/// render("{color:#F04F78}Hello{contrast@harmonic}{color:#F04F78} World", None);
-/// render("{color:#C32454}Hello{contrast@web}{color:#C32454} World", None);
-/// render("{color:#4D9BE6}Hello {contrast@web}{bg:#4D9BE6}World", None);
-/// render("{color:#4D9BE6}Hello {contrast@high_bit}{bg:#4D9BE6}World", None);
-/// render("{color:#4D9BE6}Hello {contrast@read}{bg:#4D9BE6}World", None);
+/// use couleur_rs::render;
+/// render("{color:#F04F78}Hello{contrast@harmonic}{color:#F04F78} World");
+/// render("{color:#C32454}Hello{contrast@web}{color:#C32454} World");
+/// render("{color:#4D9BE6}Hello {contrast@web}{bg:#4D9BE6}World");
+/// render("{color:#4D9BE6}Hello {contrast@high_bit}{bg:#4D9BE6}World");
+/// render("{color:#4D9BE6}Hello {contrast@read}{bg:#4D9BE6}World");
 /// ```
 pub fn render<T: Display>(text: T) -> crate::Result<String> {
     let text = text.to_string();
