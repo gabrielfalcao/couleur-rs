@@ -266,7 +266,11 @@ impl Color {
         parts.push(layer.code().to_string());
         parts.push("2".to_string());
         parts.push(format!("{color}m"));
-        format!("{prefix}[{code}", prefix = prefix.unwrap_or_else(||get_runtime_prefix()), code = parts.join(";"))
+        format!(
+            "{prefix}[{code}",
+            prefix = prefix.unwrap_or_else(|| get_runtime_prefix()),
+            code = parts.join(";")
+        )
     }
 
     pub fn contrast(&self, contrast: Contrast) -> Color {
