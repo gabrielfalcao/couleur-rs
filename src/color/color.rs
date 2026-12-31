@@ -381,6 +381,12 @@ impl From<u8> for Color {
         Color::new(red, green, blue).expect("Color from tuple of 3 u8 numbers")
     }
 }
+impl From<(Value, Value, Value)> for Color {
+    fn from(triple: (Value, Value, Value)) -> Color {
+        let (red, green, blue) = triple;
+        Color(red, green, blue)
+    }
+}
 
 /// Represents a failure to parse a [`Color`] from strings.
 ///
@@ -523,7 +529,7 @@ impl<'de> Deserialize<'de> for Color {
 
 #[cfg(test)]
 mod test {
-    use crate::{Color, Result};
+    use crate::{Color, Result, Value, RgbTriple};
     #[test]
     fn test_to_string() -> Result<()> {
         let color = "A4F681".parse::<Color>()?;
@@ -557,6 +563,18 @@ mod test {
     #[test]
     fn test_convert_from_ansi_256() -> Result<()> {
         let color = "A4F681".parse::<Color>()?;
+        assert_eq!(color.to_string(), "#A4F681");
+        Ok(())
+    }
+    #[test]
+    fn test_convert_from_u8_triple() -> Result<()> {
+        let color = Color::from((0xA4, 0xF6, 0x81));
+        assert_eq!(color.to_string(), "#A4F681");
+        Ok(())
+    }
+    #[test]
+    fn test_convert_from_value_triple() -> Result<()> {
+        let color = Color::from((Value::from(0xA4), Value::from(0xF6), Value::from(0x81)));
         assert_eq!(color.to_string(), "#A4F681");
         Ok(())
     }
