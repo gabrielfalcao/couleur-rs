@@ -37,3 +37,10 @@ impl Into<U8Triple> for RgbTriple {
         self.into_triple()
     }
 }
+
+impl From<u8> for RgbTriple {
+    fn from(input: u8) -> RgbTriple {
+        let (red, green, blue) = convert_ansi256_to_rgb_triple(input);
+        RgbTriple(red, green, blue)
+    }
+}
